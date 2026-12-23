@@ -4,6 +4,7 @@ interface Props {
   opened: boolean;
   gone: boolean;
   onOpen: () => void;
+  ready: boolean;
   caption: string;
   hint: string;
   tip: string;
@@ -106,13 +107,21 @@ function GiftBow() {
       />
 
       {/* ปมตรงกลาง */}
-      <ellipse cx="110" cy="60" rx="18" ry="13" fill="url(#bowKnot)" stroke="#8a5f2a" strokeWidth="2" />
+      <ellipse
+        cx="110"
+        cy="60"
+        rx="18"
+        ry="13"
+        fill="url(#bowKnot)"
+        stroke="#8a5f2a"
+        strokeWidth="2"
+      />
       <ellipse cx="104" cy="54" rx="6" ry="3.5" fill="#fff" opacity="0.4" />
     </svg>
   );
 }
 
-export default function GiftBox({ opened, gone, onOpen, caption, hint, tip }: Props) {
+export default function GiftBox({ opened, gone, onOpen, ready, caption, hint, tip }: Props) {
   const [sparkles, setSparkles] = useState<Sparkle[]>([]);
   const [petals, setPetals] = useState<Petal[]>([]);
   const burstTimer = useRef<number | undefined>(undefined);
@@ -168,7 +177,13 @@ export default function GiftBox({ opened, gone, onOpen, caption, hint, tip }: Pr
     <div className={`gift-stage ${opened ? "is-open" : ""} ${gone ? "is-gone" : ""}`}>
       <p className="gift-caption">{caption}</p>
 
-      <button type="button" className="gift" onClick={onOpen} disabled={opened} aria-label="เปิดกล่องของขวัญ">
+      <button
+        type="button"
+        className="gift"
+        onClick={onOpen}
+        disabled={opened || !ready}
+        aria-label="เปิดกล่องของขวัญ"
+      >
         <span className="gift-aura" aria-hidden="true" />
         <span className="gift-ring" aria-hidden="true" />
         <span className="gift-beam" aria-hidden="true" />
@@ -187,7 +202,7 @@ export default function GiftBox({ opened, gone, onOpen, caption, hint, tip }: Pr
       </button>
 
       <div className="gift-texts">
-        <p className="gift-hint">{hint}</p>
+        <p className="gift-hint">{ready ? hint : "กำลังเตรียมของขวัญ…"}</p>
         <p className="gift-tip">{tip}</p>
       </div>
 
@@ -226,7 +241,6 @@ export default function GiftBox({ opened, gone, onOpen, caption, hint, tip }: Pr
           }}
         />
       ))}
-
     </div>
   );
 }

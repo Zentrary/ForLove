@@ -48,7 +48,6 @@ export const CONFIG = {
   replayText: "ดูอีกครั้ง",
 };
 
-
 /* ---------- รูปในเว็บ (แปลงจาก Google Drive โฟลเดอร์รูปแฟน แล้วเก็บไว้ที่ public/photos/) ---------- */
 
 export const PHOTOS: string[] = [
@@ -88,7 +87,7 @@ export const SCENES: SceneConfig[] = [
   },
   {
     lines: ["สุขสันต์วันเกิดนะ"],
-    groups: 8,
+    groups: 6,
     style: "title",
     glow: AMBER,
   },
@@ -135,13 +134,13 @@ export const SCENES: SceneConfig[] = [
   {
     lines: ["รอยยิ้มของเธอ", "ยังเป็นสิ่งแรกที่ฉันนึกถึงทุกเช้า"],
     image: "/photos/photo-23.jpg",
-    groups: 6,
+    groups: 8,
     glow: TEAL,
   },
   {
     lines: ["และเป็นสิ่งสุดท้าย", "ก่อนฉันหลับตาทุกคืน"],
     image: "/photos/photo-24.jpg",
-    groups: 6,
+    groups: 8,
     glow: DEEP_BLUE,
   },
   {
@@ -163,7 +162,7 @@ export const SCENES: SceneConfig[] = [
   },
   {
     lines: ["ฉันรู้ว่าคำขอโทษ", "ลบทุกอย่างไม่ได้"],
-    groups: 6,
+    groups: 8,
     style: "whisper",
     glow: SLATE,
   },
@@ -192,7 +191,7 @@ export const SCENES: SceneConfig[] = [
   },
   {
     lines: ["และขอให้ทุกความฝันของเธอ", "เป็นจริง"],
-    groups: 6,
+    groups: 8,
     glow: INDIGO,
   },
   {
@@ -204,7 +203,7 @@ export const SCENES: SceneConfig[] = [
   {
     lines: ["ฉันรักเธอ"],
     image: "/photos/photo-21.jpg",
-    groups: 8,
+    groups: 6,
     style: "title",
     glow: WINE,
   },
@@ -218,7 +217,7 @@ export const SCENES: SceneConfig[] = [
     caption: "สุขสันต์วันเกิดนะ",
     image: "/photos/photo-08.jpg",
     lines: ["{to}", "จาก {from}"],
-    groups: 16,
+    groups: 10,
     style: "title",
     glow: AMBER,
   },

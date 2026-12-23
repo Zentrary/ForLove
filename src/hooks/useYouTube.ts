@@ -86,6 +86,18 @@ export function useYouTube(videoId: string, containerId: string) {
 
   useEffect(() => {
     let cancelled = false;
+    // ถ้า 12 วิแล้วยังไม่พร้อม ให้เปิดกล่องได้โดยไม่มีเพลง (และไม่ให้เพลงแทรกมาทีหลัง)
+    const giveUp = window.setTimeout(() => {
+      if (stateRef.current !== "loading") return;
+      cancelled = true;
+      try {
+        playerRef.current?.destroy?.();
+      } catch {
+        // ไม่ต้องสนใจ
+      }
+      playerRef.current = null;
+      update("error");
+    }, 12000);
     loadApi()
       .then(() => {
         if (cancelled) return;
@@ -126,6 +138,7 @@ export function useYouTube(videoId: string, containerId: string) {
 
     return () => {
       cancelled = true;
+      window.clearTimeout(giveUp);
       try {
         playerRef.current?.destroy?.();
       } catch {

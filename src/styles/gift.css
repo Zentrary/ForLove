@@ -46,10 +46,10 @@
 .gift-hint {
   margin: 0;
   font-weight: 300;
-  letter-spacing: 0.25em;
+  letter-spacing: 0.03em;
   font-size: clamp(0.9rem, 0.6rem + 1vw, 1.15rem);
   color: var(--gold);
-  animation: hintPulse 2.4s ease-in-out infinite;
+  animation: textPulse 2.4s ease-in-out infinite;
 }
 
 .gift-tip {
@@ -506,12 +506,24 @@
   }
 }
 
+@keyframes textPulse {
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .gift,
   .gift-aura,
   .gift-bow,
-  .gift-shadow,
+  .gift-shadow {
+    animation: none;
+  }
   .petal {
-    animation-duration: 0.01s;
+    display: none;
   }
 }

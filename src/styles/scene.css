@@ -272,3 +272,28 @@
     font-size: clamp(1.15rem, 6.8vh, 1.9rem);
   }
 }
+
+/* ตอนจบ: ซ่อนการ์ดรูปใหญ่ และเว้นที่ด้านล่างให้แถบรูปกับปุ่ม */
+.is-ended .photo-card {
+  display: none;
+}
+
+.is-ended .scene-text {
+  padding-bottom: calc(clamp(52px, 13vw, 84px) * 1.4 + 130px);
+}
+
+/* จอเตี้ย: ไม่มีที่พอสำหรับแถบรูป */
+@media (max-height: 560px) {
+  .memory-strip {
+    display: none;
+  }
+  .is-ended .scene-text {
+    padding-bottom: 100px;
+  }
+}
+
+/* กดหยุดเพลงแล้วหยุดแอนิเมชันของฉากด้วย */
+.is-paused .scene,
+.is-paused .scene * {
+  animation-play-state: paused !important;
+}

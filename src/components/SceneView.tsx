@@ -49,7 +49,9 @@ export default function SceneView({ scene, beatSec, leaving, fill }: Props) {
         {scene.caption && (
           <p
             className="line caption"
-            style={{ animationDelay: `${Math.min(beatSec * 0.5, Math.max(0.2, sceneDur - 2.2 - 0.15))}s` }}
+            style={{
+              animationDelay: `${Math.min(beatSec * 0.5, Math.max(0.2, sceneDur - 2.2 - 0.15))}s`,
+            }}
           >
             {fill(scene.caption)}
           </p>

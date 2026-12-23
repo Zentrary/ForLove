@@ -139,16 +139,20 @@ export default function App() {
     if (phaseRef.current !== "idle") return;
     setPhaseBoth("opening");
     yt.play();
-
-    // นาฬิกาสำรองเริ่มทันทีที่แตะกล่อง — ฉากจะไหลต่อแม้ YouTube จะยังไม่เล่น
-    // (ถ้าเพลงเริ่มเล่นจริง วงจรหลักจะสลับไปใช้เวลาเพลงแทนโดยอัตโนมัติ)
-    fallbackStart.current = performance.now();
+    // ฉากจะเริ่มเมื่อเพลงเล่นจริงเท่านั้น (นาฬิกาสำรองใช้เฉพาะตอน YouTube ใช้งานไม่ได้)
 
     // ถ้าเพลงยังไม่เล่นหลัง 4.5 วิ (เบราว์เซอร์บล็อกเสียง) ให้บอกผู้ชมแตะเพื่อเปิดเสียง
     window.setTimeout(() => {
       if (yt.stateRef.current !== "playing") setNeedSound(true);
     }, 4500);
   }, [yt]);
+
+  // YouTube ใช้งานไม่ได้: ให้ฉากเดินต่อด้วยนาฬิกาสำรองจากจุดเดิม
+  useEffect(() => {
+    if (yt.state === "error" && phase !== "idle" && fallbackStart.current === null) {
+      fallbackStart.current = performance.now() - lastT.current * 1000;
+    }
+  }, [yt.state, phase]);
 
   const handleReplay = useCallback(() => {
     lastT.current = 0;
@@ -175,7 +179,11 @@ export default function App() {
   const prevScene = prev >= 0 && prev !== idx ? SCENES[prev] : null;
 
   return (
-    <div ref={stageRef} className="stage" style={{ ["--beat-s" as string]: `${beatSec}s` }}>
+    <div
+      ref={stageRef}
+      className={`stage ${phase === "ended" ? "is-ended" : ""} ${yt.state === "paused" ? "is-paused" : ""}`}
+      style={{ ["--beat-s" as string]: `${beatSec}s` }}
+    >
       {/* ซ่อน player ของ YouTube ไว้ — ใช้แค่เสียงและเวลา */}
       <div
         id="yt-holder"
@@ -207,6 +215,7 @@ export default function App() {
         opened={phase !== "idle"}
         gone={phase === "show" || phase === "ended"}
         onOpen={handleOpen}
+        ready={yt.state !== "loading"}
         caption={fill(CONFIG.boxCaption)}
         hint={CONFIG.boxHint}
         tip={CONFIG.boxTip}
@@ -238,7 +247,10 @@ export default function App() {
       {phase === "ended" && (
         <div className="memory-strip" aria-hidden="true">
           {PHOTOS.slice(0, 5).map((src, i) => (
-            <figure key={src} style={{ ["--tilt" as string]: `${(i % 2 ? 1 : -1) * (2 + i * 1.5)}deg` }}>
+            <figure
+              key={src}
+              style={{ ["--tilt" as string]: `${(i % 2 ? 1 : -1) * (2 + i * 1.5)}deg` }}
+            >
               <img src={src} alt="" draggable={false} />
             </figure>
           ))}
