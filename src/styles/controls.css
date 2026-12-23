@@ -123,7 +123,6 @@
   color: var(--gold);
   font-size: 0.95rem;
   font-weight: 300;
-  letter-spacing: 0.08em;
   cursor: pointer;
   white-space: nowrap;
   animation: hintPulse 2.5s ease-in-out infinite;
@@ -151,7 +150,6 @@
   background: linear-gradient(135deg, rgba(15, 10, 8, 0.8), rgba(8, 5, 4, 0.95));
   color: var(--gold);
   font-weight: 300;
-  letter-spacing: 0.18em;
   font-size: 1.05rem;
   cursor: pointer;
   animation: replayIn 1.8s cubic-bezier(0.16, 1, 0.3, 1) 0.6s both;

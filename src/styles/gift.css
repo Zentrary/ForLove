@@ -29,7 +29,6 @@
   margin: 0;
   text-align: center;
   font-weight: 300;
-  letter-spacing: 0.12em;
   font-size: clamp(1.05rem, 0.7rem + 1.6vw, 1.6rem);
   color: #efe3d2;
   text-wrap: balance;
@@ -46,7 +45,6 @@
 .gift-hint {
   margin: 0;
   font-weight: 300;
-  letter-spacing: 0.03em;
   font-size: clamp(0.9rem, 0.6rem + 1vw, 1.15rem);
   color: var(--gold);
   animation: textPulse 2.4s ease-in-out infinite;

@@ -97,7 +97,7 @@ button {
     transform: translate3d(0, 0, 0);
   }
   to {
-    transform: translate3d(0, -115vh, 0);
+    transform: translate3d(var(--sway, 12px), -115vh, 0);
   }
 }
 

@@ -2,12 +2,13 @@ import type { SceneConfig } from "@/content";
 
 interface Props {
   scene: SceneConfig;
+  index?: number;
   beatSec: number;
   leaving?: boolean;
   fill: (s: string) => string;
 }
 
-export default function SceneView({ scene, beatSec, leaving, fill }: Props) {
+export default function SceneView({ scene, index = 0, beatSec, leaving, fill }: Props) {
   const style = scene.style ?? "normal";
   const glow = scene.glow ?? ["#1b2a5c", "#0b1230"];
   const sceneDur = scene.groups * beatSec;
@@ -20,6 +21,22 @@ export default function SceneView({ scene, beatSec, leaving, fill }: Props) {
   };
   const photoDelay = lineDelay(0);
 
+  /* ประกายเล็ก ๆ รอบฉาก — ตำแหน่ง/จังหวะคำนวณจาก index ของฉาก
+     (deterministic ไม่สุ่มทุก render) ให้ฉากไม่โล่งแต่ยังเรียบ ๆ */
+  const sparkles = Array.from({ length: 8 }, (_, i) => {
+    const r = (seed: number) => {
+      const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+      return x - Math.floor(x);
+    };
+    return {
+      left: 5 + r(index * 13 + i * 7) * 90,
+      top: 7 + r(index * 29 + i * 11) * 86,
+      size: 3 + r(i + index * 3) * 5,
+      delay: r(i * 3 + index) * 4,
+      duration: 3 + r(i * 5 + index) * 3.5,
+    };
+  });
+
   return (
     <div className={`scene ${leaving ? "scene-out" : "scene-in"}`}>
       <div
@@ -29,11 +46,29 @@ export default function SceneView({ scene, beatSec, leaving, fill }: Props) {
                        radial-gradient(ellipse 90% 60% at 50% 105%, ${glow[1]}ee, transparent 70%)`,
         }}
       />
+      <div className="scene-halo" aria-hidden="true" />
+      <div className="scene-sheen" aria-hidden="true" />
+      <div className="scene-sparkles" aria-hidden="true">
+        {sparkles.map((s, i) => (
+          <span
+            key={i}
+            className="scene-sparkle"
+            style={{
+              left: `${s.left}%`,
+              top: `${s.top}%`,
+              width: `${s.size}px`,
+              height: `${s.size}px`,
+              animationDelay: `${s.delay}s`,
+              animationDuration: `${s.duration}s`,
+            }}
+          />
+        ))}
+      </div>
 
       <div className={`scene-text ${scene.image ? "has-photo" : ""}`}>
         {scene.image && (
           <figure
-            className="photo-card"
+            className={`photo-card ${index % 2 === 0 ? "photo-side-left" : "photo-side-right"}`}
             aria-hidden="true"
             style={{ animationDelay: `${photoDelay}s` }}
           >
