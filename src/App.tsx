@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CONFIG, SCENES } from "@/content";
+import { CONFIG, PHOTOS, SCENES } from "@/content";
 import { useYouTube } from "@/hooks/useYouTube";
 import AmbientParticles from "@/components/AmbientParticles";
 import GiftBox from "@/components/GiftBox";
@@ -113,7 +113,7 @@ export default function App() {
           setIdx(i);
           setPrev(old);
           window.clearTimeout(prevTimer.current);
-          prevTimer.current = window.setTimeout(() => setPrev(-1), 1300);
+          prevTimer.current = window.setTimeout(() => setPrev(-1), 1800);
         }
         if (ph === "opening" && i >= 0) setPhaseBoth("show");
         if (ph === "show" && (st === "ended" || t >= CONFIG.duration + 0.5)) {
@@ -138,12 +138,13 @@ export default function App() {
     setPhaseBoth("opening");
     yt.play();
 
-    // ถ้าเพลงยังไม่เล่นหลัง 4.5 วิ (เบราว์เซอร์บล็อกเสียง) ให้เลื่อนฉากด้วยนาฬิกาฝั่งเราแทน
+    // นาฬิกาสำรองเริ่มทันทีที่แตะกล่อง — ฉากจะไหลต่อแม้ YouTube จะยังไม่เล่น
+    // (ถ้าเพลงเริ่มเล่นจริง วงจรหลักจะสลับไปใช้เวลาเพลงแทนโดยอัตโนมัติ)
+    fallbackStart.current = performance.now();
+
+    // ถ้าเพลงยังไม่เล่นหลัง 4.5 วิ (เบราว์เซอร์บล็อกเสียง) ให้บอกผู้ชมแตะเพื่อเปิดเสียง
     window.setTimeout(() => {
-      if (yt.stateRef.current !== "playing" && fallbackStart.current === null) {
-        fallbackStart.current = performance.now();
-        setNeedSound(true);
-      }
+      if (yt.stateRef.current !== "playing") setNeedSound(true);
     }, 4500);
   }, [yt]);
 
@@ -207,6 +208,7 @@ export default function App() {
         caption={fill(CONFIG.boxCaption)}
         hint={CONFIG.boxHint}
         tip={CONFIG.boxTip}
+        photos={PHOTOS.slice(0, 3)}
       />
       <div className={`gift-flash ${phase !== "idle" ? "go" : ""}`} />
 
@@ -230,6 +232,16 @@ export default function App() {
         <button className="soundhint" onClick={() => yt.play()}>
           🔊 แตะเพื่อเปิดเพลง
         </button>
+      )}
+
+      {phase === "ended" && (
+        <div className="memory-strip" aria-hidden="true">
+          {PHOTOS.slice(0, 5).map((src, i) => (
+            <figure key={src} style={{ ["--tilt" as string]: `${(i % 2 ? 1 : -1) * (2 + i * 1.5)}deg` }}>
+              <img src={src} alt="" draggable={false} />
+            </figure>
+          ))}
+        </div>
       )}
 
       {phase === "ended" && (
