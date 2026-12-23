@@ -13,7 +13,9 @@ type Phase = "idle" | "opening" | "show" | "ended";
 const params = new URLSearchParams(window.location.search);
 const TO = params.get("to")?.trim() || CONFIG.to;
 const FROM = params.get("from")?.trim() || CONFIG.from;
-const OFFSET = Number(params.get("offset") ?? CONFIG.beatOffset) || 0;
+const OFFSET = Number(params.get("offset") ?? 0) || 0;
+/** จุดยึดกริดจังหวะ: จังหวะแรกของเพลง + offset จาก URL */
+const ANCHOR = CONFIG.firstBeatSec + OFFSET;
 
 /** แทน {to} / {from} ในข้อความจาก content.ts */
 const fill = (s: string) => s.replace(/\{to\}/g, TO).replace(/\{from\}/g, FROM);
@@ -38,18 +40,18 @@ export default function App() {
   const progressRef = useRef<HTMLElement>(null);
   const beatRef = useRef(0);
 
-  const beatSec = 60 / CONFIG.bpm;
-  const barSec = beatSec * CONFIG.beatsPerBar;
+  const beatSec = 60 / CONFIG.bpm; // หนึ่งกลุ่ม (หนึ่งคอร์ด) ≈ 1.03 วิ
 
-  /** เวลา (วินาที) ที่แต่ละฉากเริ่ม — คิดจากแท่งเพลง + offset */
+  /** เวลา (วินาที) ที่แต่ละฉากเริ่ม — ลงบนกริดกลุ่ม (หนึ่งคอร์ด)
+     ใช้ ANCHOR เดียวกับวงจรจังหวะด้านล่าง จึงไม่เลื่อนกัน */
   const starts = useMemo(() => {
-    let t = CONFIG.startBar * barSec + OFFSET;
+    let t = ANCHOR + CONFIG.startGroups * beatSec;
     return SCENES.map((s) => {
       const st = t;
-      t += s.bars * barSec;
+      t += s.groups * beatSec;
       return st;
     });
-  }, [barSec]);
+  }, [beatSec]);
 
   const setPhaseBoth = (p: Phase) => {
     phaseRef.current = p;
@@ -87,7 +89,7 @@ export default function App() {
       // ความแรงของจังหวะ: จุดจังหวะแรกของแท่งจะแรงกว่าจังหวะอื่น
       let env = 0;
       if (ph !== "idle" && st !== "paused" && t > 0) {
-        const b = (t - OFFSET) / beatSec;
+        const b = (t - ANCHOR) / beatSec;
         const bi = Math.floor(b);
         const frac = b - bi;
         const strong =
@@ -208,7 +210,6 @@ export default function App() {
         caption={fill(CONFIG.boxCaption)}
         hint={CONFIG.boxHint}
         tip={CONFIG.boxTip}
-        photos={PHOTOS.slice(0, 3)}
       />
       <div className={`gift-flash ${phase !== "idle" ? "go" : ""}`} />
 

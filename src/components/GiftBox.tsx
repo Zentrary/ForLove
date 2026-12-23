@@ -7,8 +7,6 @@ interface Props {
   caption: string;
   hint: string;
   tip: string;
-  /** รูปแรก ๆ ที่จะบินออกจากกล่องตอนเปิด (โพลารอยด์เล็ก) */
-  photos?: string[];
 }
 
 interface Sparkle {
@@ -114,17 +112,15 @@ function GiftBow() {
   );
 }
 
-export default function GiftBox({ opened, gone, onOpen, caption, hint, tip, photos = [] }: Props) {
+export default function GiftBox({ opened, gone, onOpen, caption, hint, tip }: Props) {
   const [sparkles, setSparkles] = useState<Sparkle[]>([]);
   const [petals, setPetals] = useState<Petal[]>([]);
-  const [burstPhotos, setBurstPhotos] = useState<string[]>([]);
   const burstTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     if (!opened) {
       setSparkles([]);
       setPetals([]);
-      setBurstPhotos([]);
       return;
     }
 
@@ -159,18 +155,14 @@ export default function GiftBox({ opened, gone, onOpen, caption, hint, tip, phot
     }
     setPetals(confetti);
 
-    // รูปโพลารอยด์บินออกจากกล่อง (สูงสุด 3 รูป)
-    setBurstPhotos(photos.slice(0, 3));
-
     burstTimer.current = window.setTimeout(() => {
       setSparkles([]);
       setPetals([]);
-      setBurstPhotos([]);
     }, 2600);
     return () => {
       if (burstTimer.current !== undefined) window.clearTimeout(burstTimer.current);
     };
-  }, [opened, photos]);
+  }, [opened]);
 
   return (
     <div className={`gift-stage ${opened ? "is-open" : ""} ${gone ? "is-gone" : ""}`}>
@@ -235,20 +227,6 @@ export default function GiftBox({ opened, gone, onOpen, caption, hint, tip, phot
         />
       ))}
 
-      {burstPhotos.map((src, i) => (
-        <figure
-          key={`fly-${src}`}
-          className="fly-photo"
-          aria-hidden="true"
-          style={{
-            animationDelay: `${0.25 + i * 0.14}s`,
-            ["--dx" as string]: `${(i - 1) * 92}px`,
-            ["--rot" as string]: `${(i - 1) * 13}deg`,
-          }}
-        >
-          <img src={src} alt="" draggable={false} />
-        </figure>
-      ))}
     </div>
   );
 }

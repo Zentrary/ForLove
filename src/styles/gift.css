@@ -506,67 +506,12 @@
   }
 }
 
-/* รูปโพลารอยด์เล็ก ๆ บินออกจากปากกล่อง */
-.fly-photo {
-  position: absolute;
-  left: 50%;
-  bottom: 52%;
-  width: 76px;
-  aspect-ratio: 3 / 4;
-  padding: 4px 4px 10px;
-  background: linear-gradient(160deg, #fffaf0, #f3e9d4);
-  border-radius: 3px;
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
-  pointer-events: none;
-  z-index: 12;
-  animation: flyPhoto 2.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.fly-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-@keyframes flyPhoto {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, 10%) scale(0.5) rotate(0deg);
-  }
-  30% {
-    opacity: 1;
-    transform: translate(calc(-50% + var(--dx)), -130px) scale(1) rotate(var(--rot));
-  }
-  75% {
-    opacity: 1;
-    transform: translate(calc(-50% + var(--dx) * 1.1), -190px) scale(1.02) rotate(var(--rot));
-  }
-  100% {
-    opacity: 0;
-    transform: translate(calc(-50% + var(--dx) * 1.2), -260px) scale(0.9) rotate(var(--rot));
-  }
-}
-
-@keyframes flash {
-  0% {
-    opacity: 0;
-  }
-  30% {
-    opacity: 0.8;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .gift,
   .gift-aura,
   .gift-bow,
   .gift-shadow,
-  .petal,
-  .fly-photo {
+  .petal {
     animation-duration: 0.01s;
   }
 }
