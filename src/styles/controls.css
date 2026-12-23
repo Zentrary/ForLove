@@ -1,0 +1,203 @@
+/* ---------------------------------------------------------------
+   controls — แถบเพลง ปุ่มเล่น/หยุด ปุ่มเปิดเสียง และปุ่มดูอีกครั้ง
+---------------------------------------------------------------- */
+
+/* แถบความคืบหน้าทางล่างสุดของจอ */
+.progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  z-index: 6;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.03),
+    rgba(255, 255, 255, 0.08) 50%,
+    rgba(255, 255, 255, 0.03)
+  );
+  overflow: hidden;
+}
+
+.progress::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.1) 50%,
+    transparent 100%
+  );
+  animation: progressShine 3s ease-in-out infinite;
+}
+
+@keyframes progressShine {
+  0%,
+  100% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.progress > i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(233, 201, 138, 0.3),
+    var(--gold) 30%,
+    var(--gold-light) 50%,
+    var(--gold) 70%,
+    rgba(233, 201, 138, 0.3)
+  );
+  box-shadow:
+    0 0 8px var(--gold-glow),
+    0 0 16px rgba(233, 201, 138, 0.4),
+    inset 0 1px 2px rgba(255, 255, 255, 0.3);
+  transition: width 0.1s linear;
+  border-radius: 2px;
+}
+
+/* ปุ่มเล่น / หยุดชั่วคราว มุมขวาบน */
+.ctrl {
+  position: absolute;
+  z-index: 7;
+  right: max(16px, env(safe-area-inset-right));
+  top: max(16px, env(safe-area-inset-top));
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(233, 201, 138, 0.25);
+  background: linear-gradient(135deg, rgba(20, 15, 12, 0.6), rgba(10, 8, 6, 0.8));
+  color: var(--cream);
+  font-size: 16px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  transition:
+    opacity 0.3s,
+    background 0.3s,
+    border-color 0.3s,
+    transform 0.2s,
+    box-shadow 0.3s;
+  opacity: 0.6;
+  box-shadow:
+    0 4px 20px rgba(0, 0, 0, 0.4),
+    0 0 0 1px rgba(255, 255, 255, 0.02) inset;
+}
+
+.ctrl:hover {
+  opacity: 1;
+  background: linear-gradient(135deg, rgba(40, 30, 25, 0.7), rgba(25, 20, 15, 0.9));
+  border-color: rgba(233, 201, 138, 0.5);
+  transform: scale(1.05);
+  box-shadow:
+    0 6px 28px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(233, 201, 138, 0.15) inset,
+    0 0 24px rgba(233, 201, 138, 0.15);
+}
+
+.ctrl:active {
+  transform: scale(0.98);
+}
+
+/* แนะนำให้แตะเพื่อเปิดเสียง เมื่อเบราว์เซอร์บล็อก autoplay */
+.soundhint {
+  position: absolute;
+  z-index: 8;
+  left: 50%;
+  bottom: max(32px, calc(env(safe-area-inset-bottom) + 22px));
+  transform: translateX(-50%);
+  padding: 12px 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(233, 201, 138, 0.4);
+  background: linear-gradient(135deg, rgba(15, 10, 8, 0.85), rgba(8, 5, 4, 0.95));
+  color: var(--gold);
+  font-size: 0.95rem;
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  white-space: nowrap;
+  animation: hintPulse 2.5s ease-in-out infinite;
+  backdrop-filter: blur(10px);
+  box-shadow:
+    0 4px 24px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(233, 201, 138, 0.1) inset;
+}
+
+.soundhint:hover {
+  border-color: rgba(233, 201, 138, 0.7);
+  background: linear-gradient(135deg, rgba(30, 20, 15, 0.9), rgba(20, 15, 10, 1));
+}
+
+/* ปุ่มดูอีกครั้งหลังเพลงจบ */
+.replay {
+  position: absolute;
+  z-index: 8;
+  left: 50%;
+  bottom: max(38px, calc(env(safe-area-inset-bottom) + 26px));
+  transform: translateX(-50%);
+  padding: 14px 32px;
+  border-radius: 999px;
+  border: 1px solid rgba(233, 201, 138, 0.5);
+  background: linear-gradient(135deg, rgba(15, 10, 8, 0.8), rgba(8, 5, 4, 0.95));
+  color: var(--gold);
+  font-weight: 300;
+  letter-spacing: 0.18em;
+  font-size: 1.05rem;
+  cursor: pointer;
+  animation: replayIn 1.8s cubic-bezier(0.16, 1, 0.3, 1) 0.6s both;
+  backdrop-filter: blur(10px);
+  box-shadow:
+    0 6px 30px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(233, 201, 138, 0.12) inset;
+  transition: all 0.3s ease;
+}
+
+.replay:hover {
+  background: linear-gradient(135deg, rgba(60, 45, 35, 0.5), rgba(45, 35, 25, 0.7));
+  border-color: rgba(233, 201, 138, 0.8);
+  box-shadow:
+    0 8px 40px rgba(0, 0, 0, 0.6),
+    0 0 30px rgba(233, 201, 138, 0.2),
+    0 0 0 1px rgba(233, 201, 138, 0.2) inset;
+  transform: translateX(-50%) scale(1.02);
+}
+
+@keyframes replayIn {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(20px) scale(0.95);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes hintPulse {
+  0%,
+  100% {
+    opacity: 0.6;
+    box-shadow:
+      0 4px 24px rgba(0, 0, 0, 0.5),
+      0 0 0 1px rgba(233, 201, 138, 0.1) inset;
+  }
+  50% {
+    opacity: 1;
+    box-shadow:
+      0 4px 24px rgba(0, 0, 0, 0.5),
+      0 0 20px rgba(233, 201, 138, 0.3),
+      0 0 0 1px rgba(233, 201, 138, 0.2) inset;
+  }
+}

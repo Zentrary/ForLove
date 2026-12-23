@@ -1,76 +1,22 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CONFIG, SCENES } from "./config";
-import { useYouTube } from "./hooks/useYouTube";
-import GiftBox from "./components/GiftBox";
-import Particles from "./components/Particles";
-import SceneView from "./components/SceneView";
+import { CONFIG, SCENES } from "@/content";
+import { useYouTube } from "@/hooks/useYouTube";
+import AmbientParticles from "@/components/AmbientParticles";
+import GiftBox from "@/components/GiftBox";
+import Particles from "@/components/Particles";
+import SceneView from "@/components/SceneView";
 
 type Phase = "idle" | "opening" | "show" | "ended";
 
-interface AmbientParticle {
-  id: number;
-  left: number;
-  top: number;
-  size: number;
-  opacity: number;
-  duration: number;
-  delay: number;
-  hue: number;
-}
+/* ---------- ปรับแต่งผ่าน URL: ?to=...&from=...&offset=... ---------- */
 
 const params = new URLSearchParams(window.location.search);
 const TO = params.get("to")?.trim() || CONFIG.to;
 const FROM = params.get("from")?.trim() || CONFIG.from;
 const OFFSET = Number(params.get("offset") ?? CONFIG.beatOffset) || 0;
 
-const fill = (s: string) =>
-  s.replace(/\{to\}/g, TO).replace(/\{from\}/g, FROM);
-
-function AmbientParticles({ phase }: { phase: Phase }) {
-  const [particles, setParticles] = useState<AmbientParticle[]>([]);
-  useEffect(() => {
-    if (phase === "idle") {
-      setParticles([]);
-      return;
-    }
-    const newParticles: AmbientParticle[] = [];
-    for (let i = 0; i < 18; i++) {
-      newParticles.push({
-        id: i,
-        left: Math.random() * 100,
-        top: 100 + Math.random() * 20,
-        size: 2 + Math.random() * 4,
-        opacity: 0.15 + Math.random() * 0.25,
-        duration: 12 + Math.random() * 18,
-        delay: Math.random() * 5,
-        hue: 38 + Math.random() * 24,
-      });
-    }
-    setParticles(newParticles);
-  }, [phase]);
-  if (phase === "idle") return null;
-  return (
-    <div className="pointer-events-none absolute inset-0 z-[1]" aria-hidden>
-      {particles.map((p) => (
-        <span
-          key={p.id}
-          className="ambient-particle"
-          style={{
-            left: `${p.left}%`,
-            top: `${p.top}%`,
-            width: `${p.size}px`,
-            height: `${p.size}px`,
-            opacity: p.opacity,
-            animationDuration: `${p.duration}s`,
-            animationDelay: `${p.delay}s`,
-            background: `hsla(${p.hue}, 70%, 65%, ${p.opacity})`,
-            boxShadow: `0 0 ${p.size * 2}px hsla(${p.hue}, 70%, 65%, ${p.opacity * 0.8})`,
-          }}
-        />
-      ))}
-    </div>
-  );
-}
+/** แทน {to} / {from} ในข้อความจาก content.ts */
+const fill = (s: string) => s.replace(/\{to\}/g, TO).replace(/\{from\}/g, FROM);
 
 export default function App() {
   const yt = useYouTube(CONFIG.youtubeId, "yt-holder");
@@ -95,6 +41,7 @@ export default function App() {
   const beatSec = 60 / CONFIG.bpm;
   const barSec = beatSec * CONFIG.beatsPerBar;
 
+  /** เวลา (วินาที) ที่แต่ละฉากเริ่ม — คิดจากแท่งเพลง + offset */
   const starts = useMemo(() => {
     let t = CONFIG.startBar * barSec + OFFSET;
     return SCENES.map((s) => {
@@ -109,6 +56,7 @@ export default function App() {
     setPhase(p);
   };
 
+  /* วงจรหลัก: อ่านเวลาเพลง → คำนวณจังหวะ → เลือกฉาก + แถบ progress */
   useEffect(() => {
     let raf = 0;
 
@@ -122,15 +70,12 @@ export default function App() {
           lastYt.current = ytT;
           lastYtPerf.current = now;
         }
+        // ใส่เวลาแบบเนียนระหว่างที่ YouTube อัปเดตเวลาเป็นขั้น ๆ
         t = ytT + Math.min(0.25, (now - lastYtPerf.current) / 1000);
         fallbackStart.current = null;
       } else {
         lastYt.current = -1;
-        if (
-          fallbackStart.current !== null &&
-          st !== "paused" &&
-          st !== "ended"
-        ) {
+        if (fallbackStart.current !== null && st !== "paused" && st !== "ended") {
           t = (now - fallbackStart.current) / 1000;
         }
       }
@@ -139,15 +84,14 @@ export default function App() {
       const ph = phaseRef.current;
       const stage = stageRef.current;
 
+      // ความแรงของจังหวะ: จุดจังหวะแรกของแท่งจะแรงกว่าจังหวะอื่น
       let env = 0;
       if (ph !== "idle" && st !== "paused" && t > 0) {
         const b = (t - OFFSET) / beatSec;
         const bi = Math.floor(b);
         const frac = b - bi;
-        const strong = ((bi % CONFIG.beatsPerBar) + CONFIG.beatsPerBar) %
-          CONFIG.beatsPerBar === 0
-          ? 1
-          : 0.5;
+        const strong =
+          ((bi % CONFIG.beatsPerBar) + CONFIG.beatsPerBar) % CONFIG.beatsPerBar === 0 ? 1 : 0.5;
         env = Math.exp(-frac * 4.2) * strong;
       }
       beatRef.current = env;
@@ -172,10 +116,7 @@ export default function App() {
           prevTimer.current = window.setTimeout(() => setPrev(-1), 1300);
         }
         if (ph === "opening" && i >= 0) setPhaseBoth("show");
-        if (
-          ph === "show" &&
-          (st === "ended" || t >= CONFIG.duration + 0.5)
-        ) {
+        if (ph === "show" && (st === "ended" || t >= CONFIG.duration + 0.5)) {
           setPhaseBoth("ended");
         }
       }
@@ -185,18 +126,19 @@ export default function App() {
 
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [starts, beatSec]);
+  }, [starts, beatSec, yt]);
 
   useEffect(() => {
     if (yt.state === "ready" && phaseRef.current === "opening") yt.play();
     if (yt.state === "playing") setNeedSound(false);
-  }, [yt.state]);
+  }, [yt]);
 
   const handleOpen = useCallback(() => {
     if (phaseRef.current !== "idle") return;
     setPhaseBoth("opening");
     yt.play();
 
+    // ถ้าเพลงยังไม่เล่นหลัง 4.5 วิ (เบราว์เซอร์บล็อกเสียง) ให้เลื่อนฉากด้วยนาฬิกาฝั่งเราแทน
     window.setTimeout(() => {
       if (yt.stateRef.current !== "playing" && fallbackStart.current === null) {
         fallbackStart.current = performance.now();
@@ -230,11 +172,8 @@ export default function App() {
   const prevScene = prev >= 0 && prev !== idx ? SCENES[prev] : null;
 
   return (
-    <div
-      ref={stageRef}
-      className="stage"
-      style={{ ["--beat-s" as string]: `${beatSec}s` }}
-    >
+    <div ref={stageRef} className="stage" style={{ ["--beat-s" as string]: `${beatSec}s` }}>
+      {/* ซ่อน player ของ YouTube ไว้ — ใช้แค่เสียงและเวลา */}
       <div
         id="yt-holder"
         aria-hidden
@@ -251,26 +190,13 @@ export default function App() {
         }}
       />
 
-      <AmbientParticles phase={phase} />
+      <AmbientParticles active={phase !== "idle"} />
       <Particles beatRef={beatRef} />
 
       {prevScene && (
-        <SceneView
-          key={`p${prev}`}
-          scene={prevScene}
-          beatSec={beatSec}
-          fill={fill}
-          leaving
-        />
+        <SceneView key={`p${prev}`} scene={prevScene} beatSec={beatSec} fill={fill} leaving />
       )}
-      {scene && (
-        <SceneView
-          key={`c${idx}`}
-          scene={scene}
-          beatSec={beatSec}
-          fill={fill}
-        />
-      )}
+      {scene && <SceneView key={`c${idx}`} scene={scene} beatSec={beatSec} fill={fill} />}
 
       <div className="vignette" />
 
@@ -284,13 +210,8 @@ export default function App() {
       />
       <div className={`gift-flash ${phase !== "idle" ? "go" : ""}`} />
 
-      {(phase === "show" || phase === "ended") && (
-        <div className="progress">
-          <i ref={progressRef} />
-        </div>
-      )}
-      {phase === "idle" && (
-        <div className="progress" style={{ visibility: "hidden" }}>
+      {(phase === "show" || phase === "ended" || phase === "idle") && (
+        <div className="progress" style={phase === "idle" ? { visibility: "hidden" } : undefined}>
           <i ref={progressRef} />
         </div>
       )}

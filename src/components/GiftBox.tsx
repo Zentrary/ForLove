@@ -18,20 +18,109 @@ interface Sparkle {
   duration: number;
 }
 
+/**
+ * โบว์ทองบนฝากล่อง — วาดเป็น SVG ทั้งใบ (สองปีก + ปม + หางสองเส้น)
+ * สมมาตรจากต้นทาง ไม่ต้องพึ่งการ flip/rotate ของ CSS
+ */
+function GiftBow() {
+  return (
+    <svg className="gift-bow" viewBox="0 0 220 130" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="bowGold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#f7e3b3" />
+          <stop offset="0.45" stopColor="#e9c98a" />
+          <stop offset="1" stopColor="#c99a4e" />
+        </linearGradient>
+        <linearGradient id="bowGoldDeep" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#d9ac5e" />
+          <stop offset="1" stopColor="#a97835" />
+        </linearGradient>
+        <linearGradient id="bowKnot" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#fbeecb" />
+          <stop offset="0.5" stopColor="#e9c98a" />
+          <stop offset="1" stopColor="#b98b45" />
+        </linearGradient>
+      </defs>
+
+      {/* หางริบบิ้นสองเส้นลงมาทับฝา */}
+      <path
+        d="M100 68 L76 122 L90 115 L98 126 L112 70 Z"
+        fill="url(#bowGoldDeep)"
+        stroke="#8a5f2a"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M120 68 L144 122 L130 115 L122 126 L108 70 Z"
+        fill="url(#bowGoldDeep)"
+        stroke="#8a5f2a"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+
+      {/* ปีกซ้ายและปีกขวา — รูปเดียวกัน บทกลับด้าน */}
+      <path
+        d="M110 58 C 78 18, 34 8, 22 26 C 12 42, 34 72, 78 74 C 96 75, 108 68, 110 58 Z"
+        fill="url(#bowGold)"
+        stroke="#8a5f2a"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M110 58 C 142 18, 186 8, 198 26 C 208 42, 186 72, 142 74 C 124 75, 112 68, 110 58 Z"
+        fill="url(#bowGold)"
+        stroke="#8a5f2a"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+
+      {/* รอยพับของผ้า บนแต่ละปีก */}
+      <path
+        d="M106 56 C 84 40, 52 36, 30 31"
+        fill="none"
+        stroke="#a97835"
+        strokeWidth="2"
+        strokeLinecap="round"
+        opacity="0.55"
+      />
+      <path
+        d="M114 56 C 136 40, 168 36, 190 31"
+        fill="none"
+        stroke="#a97835"
+        strokeWidth="2"
+        strokeLinecap="round"
+        opacity="0.55"
+      />
+
+      {/* ปมตรงกลาง */}
+      <ellipse
+        cx="110"
+        cy="60"
+        rx="18"
+        ry="13"
+        fill="url(#bowKnot)"
+        stroke="#8a5f2a"
+        strokeWidth="2"
+      />
+      <ellipse cx="104" cy="54" rx="6" ry="3.5" fill="#fff" opacity="0.4" />
+    </svg>
+  );
+}
+
 export default function GiftBox({ opened, gone, onOpen, caption, hint, tip }: Props) {
   const [sparkles, setSparkles] = useState<Sparkle[]>([]);
-  const sparkleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const sparkleTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     if (!opened) {
       setSparkles([]);
       return;
     }
-    const newSparkles: Sparkle[] = [];
+    const burst: Sparkle[] = [];
     for (let i = 0; i < 28; i++) {
       const angle = (Math.PI * 2 * i) / 28 + Math.random() * 0.3;
       const radius = 60 + Math.random() * 120;
-      newSparkles.push({
+      burst.push({
         id: i,
         x: Math.cos(angle) * radius,
         y: Math.sin(angle) * radius - 40,
@@ -40,10 +129,10 @@ export default function GiftBox({ opened, gone, onOpen, caption, hint, tip }: Pr
         duration: 0.8 + Math.random() * 0.7,
       });
     }
-    setSparkles(newSparkles);
-    sparkleTimer.current = window.setTimeout(() => setSparkles([]), 2000) as unknown as ReturnType<typeof setTimeout>;
+    setSparkles(burst);
+    sparkleTimer.current = window.setTimeout(() => setSparkles([]), 2000);
     return () => {
-      if (sparkleTimer.current) window.clearTimeout(sparkleTimer.current);
+      if (sparkleTimer.current !== undefined) window.clearTimeout(sparkleTimer.current);
     };
   }, [opened]);
 
@@ -58,21 +147,19 @@ export default function GiftBox({ opened, gone, onOpen, caption, hint, tip }: Pr
         disabled={opened}
         aria-label="เปิดกล่องของขวัญ"
       >
-        <span className="gift-aura" />
-        <span className="gift-beam" />
+        <span className="gift-aura" aria-hidden="true" />
+        <span className="gift-beam" aria-hidden="true" />
+        <span className="gift-shadow" aria-hidden="true" />
 
-        <span className="gift-body">
+        <span className="gift-body" aria-hidden="true">
           <span className="ribbon-v" />
+          <span className="ribbon-h" />
           <span className="gift-shine" />
         </span>
 
-        <span className="gift-lid">
+        <span className="gift-lid" aria-hidden="true">
           <span className="ribbon-v" />
-          <span className="bow">
-            <i className="loop l" />
-            <i className="loop r" />
-            <b className="knot" />
-          </span>
+          <GiftBow />
         </span>
       </button>
 
@@ -85,6 +172,7 @@ export default function GiftBox({ opened, gone, onOpen, caption, hint, tip }: Pr
         <span
           key={s.id}
           className="sparkle"
+          aria-hidden="true"
           style={{
             left: `calc(50% + ${s.x}px)`,
             top: `calc(55% + ${s.y}px)`,

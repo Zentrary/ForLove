@@ -1,10 +1,11 @@
 import { useEffect, useRef } from "react";
 
 interface Props {
-  beatRef: React.MutableRefObject<number>;
+  /** ค่าความแรงจังหวะเพลง (0–1) ที่ App อัปเดตทุกเฟรม */
+  beatRef: { current: number };
 }
 
-interface P {
+interface Particle {
   x: number;
   y: number;
   r: number;
@@ -16,6 +17,7 @@ interface P {
   type: "float" | "sparkle";
 }
 
+/** ฝุ่นทองลอยบน canvas ทั้งจอ — เต้นตามจังหวะเพลง */
 export default function Particles({ beatRef }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -26,9 +28,9 @@ export default function Particles({ beatRef }: Props) {
     let h = 0;
     let dpr = 1;
     let raf = 0;
-    let parts: P[] = [];
+    let parts: Particle[] = [];
 
-    const makeFloat = (): P => ({
+    const makeFloat = (): Particle => ({
       x: Math.random() * w,
       y: Math.random() * h,
       r: Math.random() * 1.8 + 0.5,
@@ -40,7 +42,7 @@ export default function Particles({ beatRef }: Props) {
       type: "float",
     });
 
-    const makeSparkle = (): P => ({
+    const makeSparkle = (): Particle => ({
       x: Math.random() * w,
       y: Math.random() * h,
       r: Math.random() * 1.2 + 0.3,
@@ -58,8 +60,8 @@ export default function Particles({ beatRef }: Props) {
       h = window.innerHeight;
       canvas.width = w * dpr;
       canvas.height = h * dpr;
-      canvas.style.width = w + "px";
-      canvas.style.height = h + "px";
+      canvas.style.width = `${w}px`;
+      canvas.style.height = `${h}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const baseCount = Math.round(Math.min(100, Math.max(30, (w * h) / 16000)));
       const sparkleCount = Math.round(baseCount * 0.3);
@@ -80,9 +82,15 @@ export default function Particles({ beatRef }: Props) {
         if (p.y < -6) {
           p.y = h + 6;
           p.x = Math.random() * w;
-          p.r = Math.random() * (p.type === "sparkle" ? 1.2 : 1.8) + (p.type === "sparkle" ? 0.3 : 0.5);
-          p.vy = -(Math.random() * (p.type === "sparkle" ? 0.4 : 0.22) + (p.type === "sparkle" ? 0.15 : 0.05));
-          p.a = Math.random() * (p.type === "sparkle" ? 0.6 : 0.4) + (p.type === "sparkle" ? 0.3 : 0.12);
+          p.r =
+            Math.random() * (p.type === "sparkle" ? 1.2 : 1.8) + (p.type === "sparkle" ? 0.3 : 0.5);
+          p.vy = -(
+            Math.random() * (p.type === "sparkle" ? 0.4 : 0.22) +
+            (p.type === "sparkle" ? 0.15 : 0.05)
+          );
+          p.a =
+            Math.random() * (p.type === "sparkle" ? 0.6 : 0.4) +
+            (p.type === "sparkle" ? 0.3 : 0.12);
         }
         if (p.x < -6) p.x = w + 6;
         if (p.x > w + 6) p.x = -6;
@@ -111,11 +119,5 @@ export default function Particles({ beatRef }: Props) {
     };
   }, [beatRef]);
 
-  return (
-    <canvas
-      ref={ref}
-      className="pointer-events-none absolute inset-0 z-[2]"
-      aria-hidden
-    />
-  );
+  return <canvas ref={ref} className="pointer-events-none absolute inset-0 z-[2]" aria-hidden />;
 }

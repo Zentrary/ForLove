@@ -1,4 +1,4 @@
-import type { SceneConfig } from "../config";
+import type { SceneConfig } from "@/content";
 
 interface Props {
   scene: SceneConfig;
@@ -29,10 +29,7 @@ export default function SceneView({ scene, beatSec, leaving, fill }: Props) {
 
       <div className="scene-text">
         {scene.caption && (
-          <p
-            className="line caption"
-            style={{ animationDelay: `${beatSec * 0.5}s` }}
-          >
+          <p className="line caption" style={{ animationDelay: `${beatSec * 0.5}s` }}>
             {fill(scene.caption)}
           </p>
         )}
