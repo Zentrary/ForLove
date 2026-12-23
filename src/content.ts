@@ -9,8 +9,8 @@ export type SceneStyle = "normal" | "title" | "whisper";
 export interface SceneConfig {
   /** บรรทัดที่โชว์เป็นข้อความหลัก */
   lines: string[];
-  /** จำนวนแท่งเพลง (bar) ที่ฉากนี้อยู่บนจอ */
-  bars: number;
+  /** จำนวน "กลุ่ม" (หนึ่งคอร์ด ≈ 1.03 วิ) ที่ฉากนี้อยู่บนจอ */
+  groups: number;
   style?: SceneStyle;
   /** ข้อความเล็ก ๆ ด้านบนของฉาก (ถ้ามี) */
   caption?: string;
@@ -30,15 +30,17 @@ export const CONFIG = {
   /** ความยาวเพลงทั้งหมด (วินาที) — ใช้กับแถบ progress */
   duration: 208,
 
-  /** จังหวะเพลง: BPM และจำนวนจังหวะต่อแท่ง */
-  bpm: 87,
+  /** จังหวะเพลง (เช็กจากแหล่งข้อมูลหลายแห่ง: 174 BPM eighth-note ÷ 3)
+     → จังหวะที่รู้สึกได้คือหนึ่งคอร์ด ≈ 1.03 วิ = 58.03 BPM
+     beatsPerBar = 3 กลุ่มต่อแท่ง 9/8 (จังหวะแรกของแท่งจะแรงกว่า) */
+  bpm: 58.03,
   beatsPerBar: 3,
 
-  /** เลื่อนจุดเริ่มนับจังหวะ (วินาที) */
-  beatOffset: 0,
+  /** เวลาของจังหวะแรกในวิดีโอ (วินาที) — วัดจาก 0:00 ของเพลง */
+  firstBeatSec: 0,
 
-  /** เริ่มฉากแรกที่แท่งเพลงที่เท่าไร */
-  startBar: 2,
+  /** เริ่มฉากแรกที่กลุ่มที่เท่าไร (กลุ่มที่ 4 = 4.14 วิ) */
+  startGroups: 4,
 
   boxCaption: "มีของขวัญชิ้นหนึ่ง ส่งมาถึง {to}",
   boxHint: "แตะที่กล่องเพื่อเปิด",
@@ -74,143 +76,149 @@ export const SCENES: SceneConfig[] = [
   {
     caption: "ถึง",
     lines: ["{to}"],
-    bars: 3,
+    groups: 6,
     style: "title",
     glow: DEEP_BLUE,
   },
   {
     lines: ["วันนี้วันที่ 26", "วันเกิดของเธอ"],
-    bars: 4,
+    image: "/photos/photo-04.jpg",
+    groups: 8,
     glow: INDIGO,
   },
   {
     lines: ["สุขสันต์วันเกิดนะ"],
-    bars: 4,
+    groups: 8,
     style: "title",
     glow: AMBER,
   },
   {
     lines: ["ทั้งที่เราเพิ่งทะเลาะกัน", "แต่ฉันก็ยังคิดถึงเธอทุกวัน"],
-    bars: 4,
+    groups: 8,
     glow: SLATE,
   },
   {
     lines: ["เลยอยากใช้เวลาสั้น ๆ นี้", "พูดสิ่งที่ตอนนั้นฉันพูดไม่ออก"],
-    bars: 4,
+    image: "/photos/photo-14.jpg",
+    groups: 8,
     glow: DEEP_BLUE,
   },
   {
     lines: ["ฉันขอโทษ"],
-    bars: 3,
+    groups: 6,
     style: "title",
     glow: WINE,
   },
   {
     lines: ["ขอโทษที่ทำให้เธอเสียใจ"],
-    bars: 3,
+    groups: 6,
     glow: WINE,
   },
   {
     lines: ["ขอโทษที่ฟังเธอน้อยไป", "ทั้งที่เธอพยายามบอกฉันมาตลอด"],
-    bars: 4,
+    groups: 8,
     glow: INDIGO,
   },
   {
     lines: ["ขอโทษที่ปล่อยให้ความโกรธ", "ดังกว่าความรักที่เรามี"],
-    bars: 4,
+    image: "/photos/photo-06.jpg",
+    groups: 8,
     glow: SLATE,
   },
   {
     caption: "ฉันยังจำได้",
     lines: ["วันแรกที่เราได้เจอกัน"],
     image: "/photos/photo-19.jpg",
-    bars: 4,
+    groups: 8,
     glow: TEAL,
   },
   {
     lines: ["รอยยิ้มของเธอ", "ยังเป็นสิ่งแรกที่ฉันนึกถึงทุกเช้า"],
     image: "/photos/photo-23.jpg",
-    bars: 3,
+    groups: 6,
     glow: TEAL,
   },
   {
     lines: ["และเป็นสิ่งสุดท้าย", "ก่อนฉันหลับตาทุกคืน"],
     image: "/photos/photo-24.jpg",
-    bars: 3,
+    groups: 6,
     glow: DEEP_BLUE,
   },
   {
     lines: ["เรื่องดี ๆ ทั้งหมดที่เธอเคยมอบให้", "ฉันไม่เคยลืมเลยสักอย่าง"],
     image: "/photos/photo-22.jpg",
-    bars: 4,
+    groups: 8,
     glow: AMBER,
   },
   {
     lines: ["ฉันไม่ได้อยากชนะ", "ฉันแค่อยากมีเธออยู่ข้าง ๆ"],
     image: "/photos/photo-03.jpg",
-    bars: 4,
+    groups: 8,
     glow: INDIGO,
   },
   {
     lines: ["ถ้าย้อนเวลากลับไปได้", "ฉันจะเลือกกอดเธอ แทนที่จะเถียง"],
-    bars: 4,
+    groups: 8,
     glow: WINE,
   },
   {
     lines: ["ฉันรู้ว่าคำขอโทษ", "ลบทุกอย่างไม่ได้"],
-    bars: 3,
+    groups: 6,
     style: "whisper",
     glow: SLATE,
   },
   {
     lines: ["แต่ฉันจะพยายามทุกวัน", "ให้เธอกลับมาเชื่อใจฉันอีกครั้ง"],
-    bars: 4,
+    image: "/photos/photo-13.jpg",
+    groups: 8,
     glow: DEEP_BLUE,
   },
   {
     lines: ["ไม่ต้องตอบตอนนี้ก็ได้นะ"],
-    bars: 3,
+    groups: 6,
     style: "whisper",
     glow: SLATE,
   },
   {
     lines: ["แค่ขอให้วันเกิดปีนี้", "เป็นวันที่เธอมีความสุขที่สุด"],
-    bars: 4,
+    image: "/photos/photo-20.jpg",
+    groups: 8,
     glow: AMBER,
   },
   {
     lines: ["ขอให้สุขภาพแข็งแรง", "ได้หัวเราะเยอะ ๆ ทุกวัน"],
-    bars: 4,
+    groups: 8,
     glow: TEAL,
   },
   {
     lines: ["และขอให้ทุกความฝันของเธอ", "เป็นจริง"],
-    bars: 3,
+    groups: 6,
     glow: INDIGO,
   },
   {
     lines: ["ไม่ว่าสุดท้ายแล้ว", "เราจะเป็นอย่างไร"],
-    bars: 4,
+    groups: 8,
     style: "whisper",
     glow: SLATE,
   },
   {
     lines: ["ฉันรักเธอ"],
     image: "/photos/photo-21.jpg",
-    bars: 4,
+    groups: 8,
     style: "title",
     glow: WINE,
   },
   {
     lines: ["ขอบคุณที่เกิดมา", "ขอบคุณที่ยังอยู่ในใจฉันเสมอ"],
-    bars: 4,
+    image: "/photos/photo-16.jpg",
+    groups: 8,
     glow: AMBER,
   },
   {
     caption: "สุขสันต์วันเกิดนะ",
     image: "/photos/photo-08.jpg",
     lines: ["{to}", "จาก {from}"],
-    bars: 8,
+    groups: 16,
     style: "title",
     glow: AMBER,
   },
