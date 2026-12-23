@@ -53,15 +53,24 @@
   filter: blur(60px);
 }
 
-/* การ์ดรูปสไตล์โพลารอยด์ — ไม่ใช่หัวข้อ แต่เป็นของประดับริมฉาก
-   (desktop: ริมซ้าย/ขวา สลับกันตามฉาก · มือถือ: ดึงขอบขวาออกครึ่งใบ)
-   อยู่หลังข้อความเสมอ โผล่พร้อมบรรทัดแรกและหายไปพร้อมฉาก */
+/* ---------------------------------------------------------------
+   โซนรูป: แยกจากข้อความโดยสิ้นเชิง — ข้อความมี padding กันโซนรูป
+   ทุกขนาดจอ/แนวตั้ง-แนวนอน จึงไม่มีทางทับข้อความได้
+   desktop/แท็บเล็ต: รูปติดขอบซ้าย + ขวา (1 รูป = ข้างเดียวตามฉาก)
+   มือถือ: คู่รูปเรียงแถบด้านล่าง ข้อความยกขึ้นเหนือแถบรูปเสมอ
+---------------------------------------------------------------- */
+.photo-decor {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
 .photo-card {
   position: absolute;
-  z-index: 1;
   top: 50%;
   margin: 0;
-  width: min(24vw, 250px);
+  width: min(19vw, 210px);
   aspect-ratio: 3 / 4;
   padding: 6px 6px 16px;
   background: linear-gradient(160deg, #fffaf0, #f3e9d4);
@@ -70,17 +79,16 @@
     0 12px 30px rgba(0, 0, 0, 0.5),
     0 0 0 1px rgba(233, 201, 138, 0.3);
   animation: photoCardIn 1.6s cubic-bezier(0.16, 1, 0.3, 1) both;
-  pointer-events: none;
 }
 
 .photo-side-left {
-  left: max(3vw, 24px);
+  left: max(2.5vw, 20px);
   --tilt: -5deg;
   --enter-x: -36px;
 }
 
 .photo-side-right {
-  right: max(3vw, 24px);
+  right: max(2.5vw, 20px);
   --tilt: 5deg;
   --enter-x: 36px;
 }
@@ -107,40 +115,73 @@
   }
 }
 
-/* มือถือ: รูปเล็ก ๆ แอบอยู่ริมขอบขวา ไม่บังข้อความตรงกลาง */
-@media (max-width: 860px) {
+/* แท็บเล็ต (แนวตั้ง/แนวนอน): รูปเล็กลง, ข้อความอยู่ช่องกลางที่กันไว้ */
+@media (min-width: 561px) and (max-width: 1023px) {
   .photo-card {
-    top: 50%;
-    right: -14px;
-    left: auto;
-    width: min(34vw, 140px);
-    opacity: 0.95;
-    --tilt: 6deg;
-    --enter-x: 36px;
+    width: min(21vw, 165px);
   }
 
   .scene-text.has-photo {
-    padding-right: 12vw;
+    padding-left: clamp(150px, 23vw, 220px);
+    padding-right: clamp(150px, 23vw, 220px);
   }
 }
 
-/* หน้ากว้างแต่ไม่มาก: เว้นที่ให้รูปริมจอ ข้อความอยู่กลางช่องที่เหลือ */
-@media (min-width: 861px) and (max-width: 1200px) {
-  .photo-card {
-    width: min(20vw, 200px);
-  }
-
+/* คอมพิวเตอร์/หน้ากว้างใหญ่: รูปสองข้าง ข้อความอยู่กลาง */
+@media (min-width: 1024px) {
   .scene-text.has-photo {
-    padding-left: clamp(200px, 24vw, 280px);
-    padding-right: clamp(200px, 24vw, 280px);
+    padding-left: clamp(240px, 27vw, 430px);
+    padding-right: clamp(240px, 27vw, 430px);
   }
 }
 
-/* หน้ากว้างใหญ่: รูปกว้างเต็ม แต่ข้อความยังอยู่กลางจอ */
-@media (min-width: 1201px) {
+/* มือถือ: แถบรูปด้านล่าง (เหนือ progress) ข้อความยกขึ้นเหนือแถบเสมอ */
+@media (max-width: 560px) {
+  .photo-decor {
+    inset: auto 0 max(56px, calc(env(safe-area-inset-bottom) + 48px));
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 12px;
+  }
+
+  .photo-card {
+    position: relative;
+    top: auto;
+    width: min(31vw, 118px);
+    animation-name: photoCardInBottom;
+  }
+
+  .photo-decor .photo-card:first-child {
+    --tilt: -4deg;
+  }
+
+  .photo-decor .photo-card:last-child {
+    --tilt: 4deg;
+  }
+
+  .photo-decor .photo-card:only-child {
+    --tilt: -3deg;
+  }
+
   .scene-text.has-photo {
-    padding-left: clamp(280px, 27vw, 430px);
-    padding-right: clamp(280px, 27vw, 430px);
+    /* กันที่ให้แถบรูปเต็ม ๆ: ช่องใต้จอ + สูงรูป (กว้าง × 4/3) + ช่องว่าง */
+    padding-bottom: calc(
+      max(56px, calc(env(safe-area-inset-bottom) + 48px)) + min(31vw, 118px) * 1.34 + 16px
+    );
+  }
+}
+
+@keyframes photoCardInBottom {
+  from {
+    opacity: 0;
+    transform: translateY(20px) rotate(calc(var(--tilt, 0deg) - 4deg)) scale(0.94);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(var(--tilt, 0deg)) scale(1);
+    filter: blur(0);
   }
 }
 
@@ -304,9 +345,28 @@
 }
 
 /* จอเตี้ย: ให้การ์ดรูปเล็กลง ไม่เบียดข้อความ */
+/* จอเตี้ย (เดสก์ท็อป/แท็บเล็ต): รูปข้างเล็กลง */
 @media (max-height: 560px) {
   .photo-card {
-    height: 34dvh;
+    width: min(16vw, 160px);
+  }
+}
+
+/* มือถือแนวนอน (เตี้ย + แคบ): แถบรูปด้านล่างเล็กลงมาก ข้อความไม่โดนบัง */
+@media (max-width: 560px) and (max-height: 560px) {
+  .photo-decor {
+    bottom: max(44px, calc(env(safe-area-inset-bottom) + 36px));
+    gap: 8px;
+  }
+
+  .photo-card {
+    width: min(20vw, 92px);
+  }
+
+  .scene-text.has-photo {
+    padding-bottom: calc(
+      max(44px, calc(env(safe-area-inset-bottom) + 36px)) + min(20vw, 92px) * 1.34 + 12px
+    );
   }
 }
 
