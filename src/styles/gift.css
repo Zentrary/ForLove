@@ -1,0 +1,466 @@
+/* ---------------------------------------------------------------
+   gift — หน้ากล่องของขวัญ: กล่อง ฝา โบว์ (SVG) แสง และประกาย
+   โบว์วาดเป็น SVG เพื่อให้สมมาตรเป๊ะและคมทุกระยะ
+---------------------------------------------------------------- */
+
+.gift-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1rem, 4vh, 2.4rem);
+  padding: 4vh 6vw;
+  background: transparent;
+  transition:
+    opacity 1.6s ease,
+    visibility 0s linear 1.6s;
+}
+
+.gift-stage.is-gone {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.gift-caption {
+  margin: 0;
+  text-align: center;
+  font-weight: 300;
+  letter-spacing: 0.12em;
+  font-size: clamp(1.05rem, 0.7rem + 1.6vw, 1.6rem);
+  color: #efe3d2;
+  text-wrap: balance;
+  animation: lineIn 2.2s 0.3s both;
+  transition: opacity 0.8s;
+}
+
+.gift-texts {
+  text-align: center;
+  min-height: 3.6rem;
+  transition: opacity 0.6s;
+}
+
+.gift-hint {
+  margin: 0;
+  font-weight: 300;
+  letter-spacing: 0.25em;
+  font-size: clamp(0.9rem, 0.6rem + 1vw, 1.15rem);
+  color: var(--gold);
+  animation: hintPulse 2.4s ease-in-out infinite;
+}
+
+.gift-tip {
+  margin: 0.6rem 0 0;
+  font-weight: 200;
+  font-size: clamp(0.8rem, 0.6rem + 0.7vw, 1rem);
+  color: #8d857b;
+}
+
+.gift-stage.is-open .gift-caption,
+.gift-stage.is-open .gift-texts {
+  opacity: 0;
+}
+
+/* ---------- กล่อง ---------- */
+
+.gift {
+  --s: min(58vw, 36dvh, 280px);
+  position: relative;
+  width: var(--s);
+  height: var(--s);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  display: block;
+  animation:
+    giftFloat 4.5s ease-in-out infinite,
+    appear 1.6s ease both;
+  transition: transform 0.3s;
+  outline: none;
+}
+
+.gift:not(:disabled):hover {
+  transform: scale(1.04);
+}
+
+.gift:disabled {
+  cursor: default;
+}
+
+.gift:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 8px;
+  border-radius: 16px;
+}
+
+.gift-stage.is-open .gift {
+  animation:
+    giftShake 0.5s ease-out 1,
+    boxFade 1.6s 2.5s ease forwards;
+}
+
+@keyframes giftFloat {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -8px;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes giftShake {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  20% {
+    rotate: -3deg;
+  }
+  40% {
+    rotate: 3deg;
+  }
+  60% {
+    rotate: -2deg;
+  }
+  80% {
+    rotate: 1.5deg;
+  }
+}
+
+@keyframes boxFade {
+  to {
+    opacity: 0;
+    transform: translateY(6%) scale(0.96);
+  }
+}
+
+/* เงาใต้กล่อง — อยู่กับพื้น ไม่ลอยตามกล่อง */
+.gift-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -2%;
+  width: 80%;
+  height: 6%;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.65), transparent 70%);
+  filter: blur(5px);
+  animation: shadowPulse 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes shadowPulse {
+  0%,
+  100% {
+    opacity: 0.9;
+    scale: 1;
+  }
+  50% {
+    opacity: 0.65;
+    scale: 0.94;
+  }
+}
+
+/* ฮาโลแสงรอบกล่อง */
+.gift-aura {
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  width: 190%;
+  height: 190%;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(233, 201, 138, 0.22),
+    rgba(125, 34, 54, 0.12) 40%,
+    transparent 68%
+  );
+  animation: aura 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes aura {
+  0%,
+  100% {
+    opacity: 0.55;
+    scale: 0.94;
+  }
+  50% {
+    opacity: 1;
+    scale: 1.06;
+  }
+}
+
+.gift-stage.is-open .gift-aura {
+  animation: auraBurst 3.2s ease-out forwards;
+}
+
+@keyframes auraBurst {
+  0% {
+    opacity: 0.6;
+    scale: 1;
+  }
+  35% {
+    opacity: 1;
+    scale: 1.9;
+    filter: brightness(2);
+  }
+  100% {
+    opacity: 0;
+    scale: 2.6;
+  }
+}
+
+/* ---------- ตัวกล่อง ---------- */
+
+.gift-body {
+  position: absolute;
+  left: 7%;
+  bottom: 0;
+  width: 86%;
+  height: 56%;
+  border-radius: 4px 4px 10px 10px;
+  background: linear-gradient(135deg, var(--wine-light), var(--wine) 55%, #3a0e19);
+  box-shadow:
+    inset 0 8px 12px rgba(0, 0, 0, 0.35),
+    inset 0 -14px 24px rgba(0, 0, 0, 0.45),
+    0 14px 40px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+}
+
+.gift-shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.07) 45%,
+    transparent 60%
+  );
+}
+
+/* ริบบิ้นรอบกล่อง: แนวตั้ง + แนวนอน ห่อเป็นวง */
+.ribbon-v,
+.ribbon-h {
+  position: absolute;
+  background: linear-gradient(90deg, var(--gold-deep), var(--gold) 50%, var(--gold-deep));
+}
+
+.ribbon-v {
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 15%;
+  translate: -50% 0;
+}
+
+.ribbon-h {
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 15%;
+  translate: 0 -50%;
+  background: linear-gradient(180deg, var(--gold-deep), var(--gold) 50%, var(--gold-deep));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* ---------- ฝากล่อง ---------- */
+
+.gift-lid {
+  position: absolute;
+  left: 0;
+  bottom: 56%;
+  width: 100%;
+  height: 22%;
+  border-radius: 8px 8px 3px 3px;
+  background: linear-gradient(135deg, #8c2740, var(--wine-light) 60%, var(--wine));
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.18),
+    0 6px 14px rgba(0, 0, 0, 0.55);
+  transform-origin: 0% 100%;
+}
+
+.gift-lid .ribbon-v {
+  z-index: 1;
+}
+
+.gift-stage.is-open .gift-lid {
+  animation: lidOpen 2.2s cubic-bezier(0.2, 0.7, 0.3, 1) 0.35s forwards;
+}
+
+@keyframes lidOpen {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  35% {
+    transform: translate(-6%, -30%) rotate(-8deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-68%, -320%) rotate(-46deg);
+    opacity: 0;
+  }
+}
+
+/* ---------- โบว์ (SVG) ---------- */
+
+/* นั่งอยู่บนฝา ยื่นขึ้นเหนือฝาไปครึ่งหนึ่ง และแกว่งเบา ๆ
+   หมุนรอบจุดกึ่งกลางของปม ไม่ใช่รอบขอบฝา */
+.gift-bow {
+  position: absolute;
+  left: 50%;
+  bottom: 68%;
+  width: 60%;
+  transform: translateX(-50%);
+  transform-origin: 50% 72%;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+  animation: bowSway 4.5s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 2;
+}
+
+@keyframes bowSway {
+  0%,
+  100% {
+    rotate: -2deg;
+  }
+  50% {
+    rotate: 2deg;
+  }
+}
+
+.gift-stage.is-open .gift-bow {
+  animation: bowSway 0.5s ease-out 1;
+}
+
+/* ---------- แสงฉายจากปากกล่องเมื่อเปิด ---------- */
+
+.gift-beam {
+  position: absolute;
+  left: 50%;
+  bottom: 52%;
+  width: 78%;
+  height: 0;
+  translate: -50% 0;
+  background: linear-gradient(
+    to top,
+    rgba(255, 240, 210, 0.95),
+    rgba(255, 220, 160, 0.4) 50%,
+    transparent
+  );
+  clip-path: polygon(8% 100%, 92% 100%, 150% 0, -50% 0);
+  filter: blur(6px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.gift-stage.is-open .gift-beam {
+  animation: beam 3s ease-out 0.5s forwards;
+}
+
+@keyframes beam {
+  0% {
+    height: 0;
+    opacity: 0;
+  }
+  30% {
+    height: 420%;
+    opacity: 1;
+  }
+  100% {
+    height: 700%;
+    opacity: 0;
+  }
+}
+
+/* ---------- ประกายรอบกล่องตอนเปิด ---------- */
+
+.sparkle {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #fff6dd 0%,
+    var(--gold-light) 35%,
+    var(--gold) 65%,
+    transparent 100%
+  );
+  box-shadow: 0 0 10px rgba(233, 201, 138, 0.9);
+  opacity: 0;
+  pointer-events: none;
+  animation-name: sparklePop;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-fill-mode: both;
+}
+
+@keyframes sparklePop {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.4) translateY(-10px);
+  }
+}
+
+/* ---------- แฟลชทั่วจอตอนเปิด ---------- */
+
+.gift-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle at 50% 55%,
+    rgba(255, 236, 200, 0.85),
+    rgba(233, 201, 138, 0.25) 45%,
+    transparent 75%
+  );
+}
+
+.gift-flash.go {
+  animation: flash 3s 0.9s ease-in-out forwards;
+}
+
+@keyframes flash {
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gift,
+  .gift-aura,
+  .gift-bow,
+  .gift-shadow {
+    animation-duration: 0.01s;
+  }
+}

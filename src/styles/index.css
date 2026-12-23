@@ -1,0 +1,5 @@
+@import "tailwindcss";
+@import "./base.css";
+@import "./scene.css";
+@import "./gift.css";
+@import "./controls.css";

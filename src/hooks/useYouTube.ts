@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+/**
+ * โหลด YouTube IFrame API และควบคุมเพลงแบบซ่อนไว้
+ * (player จริงเป็น iframe ขนาด 200px โปร่งแสงที่มุมจอ)
+ */
+
 interface YTPlayer {
   destroy: () => void;
   setVolume: (volume: number) => void;
@@ -17,17 +22,20 @@ interface YTPlayerState {
 }
 
 interface YTNamespace {
-  Player: new (element: HTMLElement, options: {
-    videoId: string;
-    width: string;
-    height: string;
-    playerVars: Record<string, unknown>;
-    events: {
-      onReady: () => void;
-      onStateChange: (event: { data: number }) => void;
-      onError: () => void;
-    };
-  }) => YTPlayer;
+  Player: new (
+    element: HTMLElement,
+    options: {
+      videoId: string;
+      width: string;
+      height: string;
+      playerVars: Record<string, unknown>;
+      events: {
+        onReady: () => void;
+        onStateChange: (event: { data: number }) => void;
+        onError: () => void;
+      };
+    },
+  ) => YTPlayer;
   PlayerState: YTPlayerState;
 }
 
@@ -98,9 +106,7 @@ export function useYouTube(videoId: string, containerId: string) {
             disablekb: 1,
             fs: 0,
             iv_load_policy: 3,
-            origin: window.location.origin.startsWith("http")
-              ? window.location.origin
-              : undefined,
+            origin: window.location.origin.startsWith("http") ? window.location.origin : undefined,
           },
           events: {
             onReady: () => update("ready"),
@@ -110,9 +116,7 @@ export function useYouTube(videoId: string, containerId: string) {
               if (e.data === S.PLAYING) update("playing");
               else if (e.data === S.PAUSED) update("paused");
               else if (e.data === S.ENDED) update("ended");
-              else if (stateRef.current === "idle" || stateRef.current === "loading") {
-                // buffering / cued: keep as is
-              }
+              // buffering / cued: คงสถานะเดิมไว้
             },
             onError: () => update("error"),
           },
@@ -125,7 +129,7 @@ export function useYouTube(videoId: string, containerId: string) {
       try {
         playerRef.current?.destroy?.();
       } catch {
-        // ignore errors
+        // player อาจถูกทำลายไปแล้ว — ไม่ต้องสนใจ
       }
       playerRef.current = null;
       const host = document.getElementById(containerId);
