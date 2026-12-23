@@ -46,6 +46,19 @@ export const CONFIG = {
   replayText: "ดูอีกครั้ง",
 };
 
+
+/* ---------- รูปในเว็บ (แปลงจาก Google Drive โฟลเดอร์รูปแฟน แล้วเก็บไว้ที่ public/photos/) ---------- */
+
+export const PHOTOS: string[] = [
+  "/photos/photo-19.jpg",
+  "/photos/photo-23.jpg",
+  "/photos/photo-22.jpg",
+  "/photos/photo-03.jpg",
+  "/photos/photo-21.jpg",
+  "/photos/photo-08.jpg",
+  "/photos/photo-24.jpg",
+];
+
 /* ---------- พาเลตแสงพื้นหลังของแต่ละฉาก ---------- */
 
 const DEEP_BLUE: [string, string] = ["#1b2a5c", "#0b1230"];
@@ -110,26 +123,31 @@ export const SCENES: SceneConfig[] = [
   {
     caption: "ฉันยังจำได้",
     lines: ["วันแรกที่เราได้เจอกัน"],
+    image: "/photos/photo-19.jpg",
     bars: 4,
     glow: TEAL,
   },
   {
     lines: ["รอยยิ้มของเธอ", "ยังเป็นสิ่งแรกที่ฉันนึกถึงทุกเช้า"],
+    image: "/photos/photo-23.jpg",
     bars: 3,
     glow: TEAL,
   },
   {
     lines: ["และเป็นสิ่งสุดท้าย", "ก่อนฉันหลับตาทุกคืน"],
+    image: "/photos/photo-24.jpg",
     bars: 3,
     glow: DEEP_BLUE,
   },
   {
     lines: ["เรื่องดี ๆ ทั้งหมดที่เธอเคยมอบให้", "ฉันไม่เคยลืมเลยสักอย่าง"],
+    image: "/photos/photo-22.jpg",
     bars: 4,
     glow: AMBER,
   },
   {
     lines: ["ฉันไม่ได้อยากชนะ", "ฉันแค่อยากมีเธออยู่ข้าง ๆ"],
+    image: "/photos/photo-03.jpg",
     bars: 4,
     glow: INDIGO,
   },
@@ -178,6 +196,7 @@ export const SCENES: SceneConfig[] = [
   },
   {
     lines: ["ฉันรักเธอ"],
+    image: "/photos/photo-21.jpg",
     bars: 4,
     style: "title",
     glow: WINE,
@@ -189,6 +208,7 @@ export const SCENES: SceneConfig[] = [
   },
   {
     caption: "สุขสันต์วันเกิดนะ",
+    image: "/photos/photo-08.jpg",
     lines: ["{to}", "จาก {from}"],
     bars: 8,
     style: "title",

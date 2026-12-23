@@ -7,6 +7,8 @@ interface Props {
   caption: string;
   hint: string;
   tip: string;
+  /** รูปแรก ๆ ที่จะบินออกจากกล่องตอนเปิด (โพลารอยด์เล็ก) */
+  photos?: string[];
 }
 
 interface Sparkle {
@@ -17,6 +19,19 @@ interface Sparkle {
   size: number;
   duration: number;
 }
+
+interface Petal {
+  id: number;
+  dx: number;
+  rot: number;
+  size: number;
+  delay: number;
+  duration: number;
+  color: string;
+  shape: "round" | "petal";
+}
+
+const PETAL_COLORS = ["#f5e6c8", "#e9c98a", "#d9ac5e", "#f0d49a", "#e8a7b0", "#f2c4cc"];
 
 /**
  * โบว์ทองบนฝากล่อง — วาดเป็น SVG ทั้งใบ (สองปีก + ปม + หางสองเส้น)
@@ -93,29 +108,26 @@ function GiftBow() {
       />
 
       {/* ปมตรงกลาง */}
-      <ellipse
-        cx="110"
-        cy="60"
-        rx="18"
-        ry="13"
-        fill="url(#bowKnot)"
-        stroke="#8a5f2a"
-        strokeWidth="2"
-      />
+      <ellipse cx="110" cy="60" rx="18" ry="13" fill="url(#bowKnot)" stroke="#8a5f2a" strokeWidth="2" />
       <ellipse cx="104" cy="54" rx="6" ry="3.5" fill="#fff" opacity="0.4" />
     </svg>
   );
 }
 
-export default function GiftBox({ opened, gone, onOpen, caption, hint, tip }: Props) {
+export default function GiftBox({ opened, gone, onOpen, caption, hint, tip, photos = [] }: Props) {
   const [sparkles, setSparkles] = useState<Sparkle[]>([]);
-  const sparkleTimer = useRef<number | undefined>(undefined);
+  const [petals, setPetals] = useState<Petal[]>([]);
+  const [burstPhotos, setBurstPhotos] = useState<string[]>([]);
+  const burstTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     if (!opened) {
       setSparkles([]);
+      setPetals([]);
+      setBurstPhotos([]);
       return;
     }
+
     const burst: Sparkle[] = [];
     for (let i = 0; i < 28; i++) {
       const angle = (Math.PI * 2 * i) / 28 + Math.random() * 0.3;
@@ -130,24 +142,43 @@ export default function GiftBox({ opened, gone, onOpen, caption, hint, tip }: Pr
       });
     }
     setSparkles(burst);
-    sparkleTimer.current = window.setTimeout(() => setSparkles([]), 2000);
+
+    // กลีบดอกไม้พัดออกจากปากกล่อง
+    const confetti: Petal[] = [];
+    for (let i = 0; i < 26; i++) {
+      confetti.push({
+        id: i,
+        dx: (Math.random() - 0.5) * 420,
+        rot: (Math.random() - 0.5) * 540,
+        size: 6 + Math.random() * 8,
+        delay: Math.random() * 0.25,
+        duration: 1.9 + Math.random() * 0.7,
+        color: PETAL_COLORS[i % PETAL_COLORS.length],
+        shape: i % 2 === 0 ? "petal" : "round",
+      });
+    }
+    setPetals(confetti);
+
+    // รูปโพลารอยด์บินออกจากกล่อง (สูงสุด 3 รูป)
+    setBurstPhotos(photos.slice(0, 3));
+
+    burstTimer.current = window.setTimeout(() => {
+      setSparkles([]);
+      setPetals([]);
+      setBurstPhotos([]);
+    }, 2600);
     return () => {
-      if (sparkleTimer.current !== undefined) window.clearTimeout(sparkleTimer.current);
+      if (burstTimer.current !== undefined) window.clearTimeout(burstTimer.current);
     };
-  }, [opened]);
+  }, [opened, photos]);
 
   return (
     <div className={`gift-stage ${opened ? "is-open" : ""} ${gone ? "is-gone" : ""}`}>
       <p className="gift-caption">{caption}</p>
 
-      <button
-        type="button"
-        className="gift"
-        onClick={onOpen}
-        disabled={opened}
-        aria-label="เปิดกล่องของขวัญ"
-      >
+      <button type="button" className="gift" onClick={onOpen} disabled={opened} aria-label="เปิดกล่องของขวัญ">
         <span className="gift-aura" aria-hidden="true" />
+        <span className="gift-ring" aria-hidden="true" />
         <span className="gift-beam" aria-hidden="true" />
         <span className="gift-shadow" aria-hidden="true" />
 
@@ -170,7 +201,7 @@ export default function GiftBox({ opened, gone, onOpen, caption, hint, tip }: Pr
 
       {sparkles.map((s) => (
         <span
-          key={s.id}
+          key={`spark-${s.id}`}
           className="sparkle"
           aria-hidden="true"
           style={{
@@ -183,6 +214,40 @@ export default function GiftBox({ opened, gone, onOpen, caption, hint, tip }: Pr
             transformOrigin: "center center",
           }}
         />
+      ))}
+
+      {petals.map((p) => (
+        <span
+          key={`petal-${p.id}`}
+          className="petal"
+          aria-hidden="true"
+          style={{
+            width: `${p.size}px`,
+            height: `${p.size * (p.shape === "petal" ? 1.4 : 1)}px`,
+            background: p.color,
+            borderRadius: p.shape === "petal" ? "50% 50% 50% 50% / 62% 62% 38% 38%" : "50%",
+            boxShadow: "0 0 8px rgba(233, 201, 138, 0.5)",
+            animationDelay: `${p.delay}s`,
+            animationDuration: `${p.duration}s`,
+            ["--dx" as string]: `${p.dx}px`,
+            ["--rot" as string]: `${p.rot}deg`,
+          }}
+        />
+      ))}
+
+      {burstPhotos.map((src, i) => (
+        <figure
+          key={`fly-${src}`}
+          className="fly-photo"
+          aria-hidden="true"
+          style={{
+            animationDelay: `${0.25 + i * 0.14}s`,
+            ["--dx" as string]: `${(i - 1) * 92}px`,
+            ["--rot" as string]: `${(i - 1) * 13}deg`,
+          }}
+        >
+          <img src={src} alt="" draggable={false} />
+        </figure>
       ))}
     </div>
   );
