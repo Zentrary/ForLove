@@ -65,22 +65,36 @@ export default function SceneView({ scene, index = 0, beatSec, leaving, fill }: 
         ))}
       </div>
 
-      <div className={`scene-text ${scene.image ? "has-photo" : ""}`}>
-        {scene.image && (
-          <figure
-            className={`photo-card ${index % 2 === 0 ? "photo-side-left" : "photo-side-right"}`}
-            aria-hidden="true"
-            style={{ animationDelay: `${photoDelay}s` }}
-          >
-            <img
-              src={scene.image}
-              alt=""
-              draggable={false}
-              style={{ animationDuration: `${sceneDur}s` }}
-            />
-          </figure>
-        )}
+      {/* โซนรูปแยกจากข้อความ — โซนนี้ถูกกันพื้นที่ไว้ใน CSS
+          ทุกขนาดจอ/แนวจอ จึงไม่ทับข้อความได้ */}
+      {scene.images && scene.images.length > 0 && (
+        <div className="photo-decor" aria-hidden="true">
+          {scene.images.map((src, pi) => (
+            <figure
+              key={src}
+              className={`photo-card ${
+                scene.images!.length === 1
+                  ? index % 2 === 0
+                    ? "photo-side-left"
+                    : "photo-side-right"
+                  : pi === 0
+                    ? "photo-side-left"
+                    : "photo-side-right"
+              }`}
+              style={{ animationDelay: `${photoDelay + pi * 0.35}s` }}
+            >
+              <img
+                src={src}
+                alt=""
+                draggable={false}
+                style={{ animationDuration: `${sceneDur}s` }}
+              />
+            </figure>
+          ))}
+        </div>
+      )}
 
+      <div className={`scene-text ${scene.images?.length ? "has-photo" : ""}`}>
         {scene.caption && (
           <p
             className="line caption"

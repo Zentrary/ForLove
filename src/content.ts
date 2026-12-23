@@ -16,8 +16,8 @@ export interface SceneConfig {
   caption?: string;
   /** สีแสงพื้นหลัง [บน, ล่าง] */
   glow?: [string, string];
-  /** รูปพื้นหลังของฉาก (ถ้ามี) */
-  image?: string;
+  /** รูปตกแต่งของฉาก (1–2 รูปต่อฉาก, รูปแรกคือรูปแฟน/รูปคู่เสมอ) */
+  images?: string[];
 }
 
 export const CONFIG = {
@@ -81,24 +81,26 @@ export const SCENES: SceneConfig[] = [
   },
   {
     lines: ["วันนี้วันที่ 26", "วันเกิดของเธอ"],
-    image: "/photos/photo-04.jpg",
+    images: ["/photos/photo-23.jpg", "/photos/photo-04.jpg"],
     groups: 8,
     glow: INDIGO,
   },
   {
     lines: ["สุขสันต์วันเกิดนะ"],
+    images: ["/photos/photo-21.jpg"],
     groups: 6,
     style: "title",
     glow: AMBER,
   },
   {
     lines: ["ทั้งที่เราเพิ่งทะเลาะกัน", "แต่ฉันก็ยังคิดถึงเธอทุกวัน"],
+    images: ["/photos/photo-03.jpg", "/photos/photo-05.jpg"],
     groups: 8,
     glow: SLATE,
   },
   {
     lines: ["เลยอยากใช้เวลาสั้น ๆ นี้", "พูดสิ่งที่ตอนนั้นฉันพูดไม่ออก"],
-    image: "/photos/photo-14.jpg",
+    images: ["/photos/photo-24.jpg", "/photos/photo-14.jpg"],
     groups: 8,
     glow: DEEP_BLUE,
   },
@@ -110,65 +112,69 @@ export const SCENES: SceneConfig[] = [
   },
   {
     lines: ["ขอโทษที่ทำให้เธอเสียใจ"],
+    images: ["/photos/photo-22.jpg", "/photos/photo-06.jpg"],
     groups: 6,
     glow: WINE,
   },
   {
     lines: ["ขอโทษที่ฟังเธอน้อยไป", "ทั้งที่เธอพยายามบอกฉันมาตลอด"],
+    images: ["/photos/photo-23.jpg", "/photos/photo-01.jpg"],
     groups: 8,
     glow: INDIGO,
   },
   {
     lines: ["ขอโทษที่ปล่อยให้ความโกรธ", "ดังกว่าความรักที่เรามี"],
-    image: "/photos/photo-06.jpg",
+    images: ["/photos/photo-21.jpg", "/photos/photo-11.jpg"],
     groups: 8,
     glow: SLATE,
   },
   {
     caption: "ฉันยังจำได้",
     lines: ["วันแรกที่เราได้เจอกัน"],
-    image: "/photos/photo-19.jpg",
+    images: ["/photos/photo-03.jpg", "/photos/photo-19.jpg"],
     groups: 8,
     glow: TEAL,
   },
   {
     lines: ["รอยยิ้มของเธอ", "ยังเป็นสิ่งแรกที่ฉันนึกถึงทุกเช้า"],
-    image: "/photos/photo-23.jpg",
+    images: ["/photos/photo-23.jpg", "/photos/photo-22.jpg"],
     groups: 8,
     glow: TEAL,
   },
   {
     lines: ["และเป็นสิ่งสุดท้าย", "ก่อนฉันหลับตาทุกคืน"],
-    image: "/photos/photo-24.jpg",
+    images: ["/photos/photo-24.jpg", "/photos/photo-20.jpg"],
     groups: 8,
     glow: DEEP_BLUE,
   },
   {
     lines: ["เรื่องดี ๆ ทั้งหมดที่เธอเคยมอบให้", "ฉันไม่เคยลืมเลยสักอย่าง"],
-    image: "/photos/photo-22.jpg",
+    images: ["/photos/photo-22.jpg", "/photos/photo-08.jpg"],
     groups: 8,
     glow: AMBER,
   },
   {
     lines: ["ฉันไม่ได้อยากชนะ", "ฉันแค่อยากมีเธออยู่ข้าง ๆ"],
-    image: "/photos/photo-03.jpg",
+    images: ["/photos/photo-03.jpg", "/photos/photo-10.jpg"],
     groups: 8,
     glow: INDIGO,
   },
   {
     lines: ["ถ้าย้อนเวลากลับไปได้", "ฉันจะเลือกกอดเธอ แทนที่จะเถียง"],
+    images: ["/photos/photo-23.jpg", "/photos/photo-13.jpg"],
     groups: 8,
     glow: WINE,
   },
   {
     lines: ["ฉันรู้ว่าคำขอโทษ", "ลบทุกอย่างไม่ได้"],
+    images: ["/photos/photo-12.jpg", "/photos/photo-09.jpg"],
     groups: 8,
     style: "whisper",
     glow: SLATE,
   },
   {
     lines: ["แต่ฉันจะพยายามทุกวัน", "ให้เธอกลับมาเชื่อใจฉันอีกครั้ง"],
-    image: "/photos/photo-13.jpg",
+    images: ["/photos/photo-24.jpg", "/photos/photo-15.jpg"],
     groups: 8,
     glow: DEEP_BLUE,
   },
@@ -180,43 +186,46 @@ export const SCENES: SceneConfig[] = [
   },
   {
     lines: ["แค่ขอให้วันเกิดปีนี้", "เป็นวันที่เธอมีความสุขที่สุด"],
-    image: "/photos/photo-20.jpg",
+    images: ["/photos/photo-23.jpg", "/photos/photo-19.jpg"],
     groups: 8,
     glow: AMBER,
   },
   {
     lines: ["ขอให้สุขภาพแข็งแรง", "ได้หัวเราะเยอะ ๆ ทุกวัน"],
+    images: ["/photos/photo-21.jpg", "/photos/photo-08.jpg"],
     groups: 8,
     glow: TEAL,
   },
   {
     lines: ["และขอให้ทุกความฝันของเธอ", "เป็นจริง"],
+    images: ["/photos/photo-17.jpg"],
     groups: 8,
     glow: INDIGO,
   },
   {
     lines: ["ไม่ว่าสุดท้ายแล้ว", "เราจะเป็นอย่างไร"],
+    images: ["/photos/photo-22.jpg", "/photos/photo-02.jpg"],
     groups: 8,
     style: "whisper",
     glow: SLATE,
   },
   {
     lines: ["ฉันรักเธอ"],
-    image: "/photos/photo-21.jpg",
+    images: ["/photos/photo-24.jpg"],
     groups: 6,
     style: "title",
     glow: WINE,
   },
   {
     lines: ["ขอบคุณที่เกิดมา", "ขอบคุณที่ยังอยู่ในใจฉันเสมอ"],
-    image: "/photos/photo-16.jpg",
+    images: ["/photos/photo-22.jpg", "/photos/photo-16.jpg"],
     groups: 8,
     glow: AMBER,
   },
   {
     caption: "สุขสันต์วันเกิดนะ",
-    image: "/photos/photo-08.jpg",
     lines: ["{to}", "จาก {from}"],
+    images: ["/photos/photo-21.jpg", "/photos/photo-25.jpg"],
     groups: 10,
     style: "title",
     glow: AMBER,
