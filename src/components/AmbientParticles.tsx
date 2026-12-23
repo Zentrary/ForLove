@@ -9,6 +9,7 @@ interface AmbientParticle {
   duration: number;
   delay: number;
   hue: number;
+  sway: number;
 }
 
 /**
@@ -24,7 +25,7 @@ export default function AmbientParticles({ active }: { active: boolean }) {
       return;
     }
     const next: AmbientParticle[] = [];
-    for (let i = 0; i < 18; i++) {
+    for (let i = 0; i < 26; i++) {
       next.push({
         id: i,
         left: Math.random() * 100,
@@ -33,7 +34,9 @@ export default function AmbientParticles({ active }: { active: boolean }) {
         opacity: 0.15 + Math.random() * 0.25,
         duration: 12 + Math.random() * 18,
         delay: Math.random() * 5,
-        hue: 38 + Math.random() * 24,
+        // ส่วนใหญ่เป็นทอง บางเม็ดเป็นกุหลาบแดงจาง ๆ
+        hue: Math.random() < 0.2 ? 340 + Math.random() * 20 : 38 + Math.random() * 24,
+        sway: (Math.random() - 0.5) * 36,
       });
     }
     setParticles(next);
@@ -57,6 +60,7 @@ export default function AmbientParticles({ active }: { active: boolean }) {
             animationDelay: `${p.delay}s`,
             background: `hsla(${p.hue}, 70%, 65%, ${p.opacity})`,
             boxShadow: `0 0 ${p.size * 2}px hsla(${p.hue}, 70%, 65%, ${p.opacity * 0.8})`,
+            ["--sway" as string]: `${p.sway}px`,
           }}
         />
       ))}

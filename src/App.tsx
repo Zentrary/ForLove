@@ -205,9 +205,18 @@ export default function App() {
       <Particles beatRef={beatRef} />
 
       {prevScene && (
-        <SceneView key={`p${prev}`} scene={prevScene} beatSec={beatSec} fill={fill} leaving />
+        <SceneView
+          key={`p${prev}`}
+          index={prev}
+          scene={prevScene}
+          beatSec={beatSec}
+          fill={fill}
+          leaving
+        />
       )}
-      {scene && <SceneView key={`c${idx}`} scene={scene} beatSec={beatSec} fill={fill} />}
+      {scene && (
+        <SceneView key={`c${idx}`} index={idx} scene={scene} beatSec={beatSec} fill={fill} />
+      )}
 
       <div className="vignette" />
 

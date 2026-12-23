@@ -53,12 +53,15 @@
   filter: blur(60px);
 }
 
-/* การ์ดรูปสไตล์โพลารอยด์ — กรอบครีมเรียบ ๆ เอียงนิดหน่อย
-   แล้วค่อยตรงขึ้นตอนปรากฏ พร้อม Ken Burns เบา ๆ บนรูป */
+/* การ์ดรูปสไตล์โพลารอยด์ — ไม่ใช่หัวข้อ แต่เป็นของประดับริมฉาก
+   (desktop: ริมซ้าย/ขวา สลับกันตามฉาก · มือถือ: ดึงขอบขวาออกครึ่งใบ)
+   อยู่หลังข้อความเสมอ โผล่พร้อมบรรทัดแรกและหายไปพร้อมฉาก */
 .photo-card {
-  position: relative;
+  position: absolute;
+  z-index: 1;
+  top: 50%;
   margin: 0;
-  height: min(38dvh, 300px);
+  width: min(24vw, 250px);
   aspect-ratio: 3 / 4;
   padding: 6px 6px 16px;
   background: linear-gradient(160deg, #fffaf0, #f3e9d4);
@@ -67,7 +70,19 @@
     0 12px 30px rgba(0, 0, 0, 0.5),
     0 0 0 1px rgba(233, 201, 138, 0.3);
   animation: photoCardIn 1.6s cubic-bezier(0.16, 1, 0.3, 1) both;
-  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.photo-side-left {
+  left: max(3vw, 24px);
+  --tilt: -5deg;
+  --enter-x: -36px;
+}
+
+.photo-side-right {
+  right: max(3vw, 24px);
+  --tilt: 5deg;
+  --enter-x: 36px;
 }
 
 .photo-card img {
@@ -82,13 +97,50 @@
 @keyframes photoCardIn {
   from {
     opacity: 0;
-    transform: translateY(22px) rotate(-5deg) scale(0.94);
+    transform: translate(var(--enter-x, 0), -50%) rotate(calc(var(--tilt, 0deg) - 4deg)) scale(0.94);
     filter: blur(6px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) rotate(-1.6deg) scale(1);
+    transform: translate(0, -50%) rotate(var(--tilt, 0deg)) scale(1);
     filter: blur(0);
+  }
+}
+
+/* มือถือ: รูปเล็ก ๆ แอบอยู่ริมขอบขวา ไม่บังข้อความตรงกลาง */
+@media (max-width: 860px) {
+  .photo-card {
+    top: 50%;
+    right: -14px;
+    left: auto;
+    width: min(34vw, 140px);
+    opacity: 0.95;
+    --tilt: 6deg;
+    --enter-x: 36px;
+  }
+
+  .scene-text.has-photo {
+    padding-right: 12vw;
+  }
+}
+
+/* หน้ากว้างแต่ไม่มาก: เว้นที่ให้รูปริมจอ ข้อความอยู่กลางช่องที่เหลือ */
+@media (min-width: 861px) and (max-width: 1200px) {
+  .photo-card {
+    width: min(20vw, 200px);
+  }
+
+  .scene-text.has-photo {
+    padding-left: clamp(200px, 24vw, 280px);
+    padding-right: clamp(200px, 24vw, 280px);
+  }
+}
+
+/* หน้ากว้างใหญ่: รูปกว้างเต็ม แต่ข้อความยังอยู่กลางจอ */
+@media (min-width: 1201px) {
+  .scene-text.has-photo {
+    padding-left: clamp(280px, 27vw, 430px);
+    padding-right: clamp(280px, 27vw, 430px);
   }
 }
 
@@ -153,6 +205,12 @@
   .memory-strip {
     animation-duration: 0.01s;
   }
+
+  .scene-halo,
+  .scene-sheen,
+  .scene-sparkles {
+    display: none;
+  }
 }
 
 .scene-text {
@@ -189,21 +247,19 @@
     opacity: 0;
     transform: translateY(24px) translateZ(-40px) rotateX(8deg);
     filter: blur(14px);
-    letter-spacing: 0.15em;
   }
   to {
     opacity: 1;
     transform: translateY(0) translateZ(0) rotateX(0);
     filter: blur(0);
-    letter-spacing: 0.02em;
   }
 }
 
-/* ข้อความเล็ก ๆ ด้านบนของฉาก เช่น "ถึง" */
+/* ข้อความเล็ก ๆ ด้านบนของฉาก เช่น "ถึง" — ไม่ใช้ letter-spacing (ภาษาไทย) */
 .caption {
   font-weight: 300;
   font-size: clamp(0.95rem, 0.5rem + 1.6vw, 1.35rem);
-  letter-spacing: 0.35em !important;
+  letter-spacing: 0;
   color: var(--gold);
   opacity: 0;
   animation: captionIn 2.2s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
@@ -213,13 +269,11 @@
   from {
     opacity: 0;
     transform: translateY(12px) scale(0.95);
-    letter-spacing: 0.5em;
     filter: blur(8px);
   }
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
-    letter-spacing: 0.35em;
     filter: blur(0);
   }
 }
