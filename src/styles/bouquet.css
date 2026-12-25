@@ -1,7 +1,7 @@
 /* ---------------------------------------------------------------
    bouquet — ช่อกุหลาบพิกเซลเรืองแสง (ของตกแต่ง ไม่ใช่เนื้อหา)
-   รูปเป็นพื้นดำล้วน จึงใช้ mix-blend-mode: screen เพื่อให้เหลือแค่
-   ดอกไม้+ประกาย แล้วจาง ๆ อยู่หลังข้อความ ไม่แย่งสายตา
+   รูปเป็น PNG พื้นหลังโปร่งใสจริง (สร้าง alpha จากความสว่าง)
+   จึงไม่ต้องพึ่ง mix-blend-mode และไม่มีกรอบดำขึ้นบนจอ
 ---------------------------------------------------------------- */
 
 .bouquet {
@@ -11,7 +11,6 @@
   translate: -50% -50%;
   pointer-events: none;
   user-select: none;
-  mix-blend-mode: screen;
   opacity: 0;
   will-change: opacity, transform;
   animation:
@@ -23,34 +22,37 @@
   display: block;
   width: 100%;
   height: auto;
-  /* เร่งความสว่าง/อิ่มสีเล็กน้อย เพราะ screen blend บนพื้นดำทำให้ดอกไม้หม่น */
-  filter: brightness(1.14) saturate(1.08) drop-shadow(0 0 22px rgba(233, 201, 138, 0.26))
-    drop-shadow(0 0 60px rgba(139, 58, 74, 0.22));
+  filter: drop-shadow(0 0 18px rgba(233, 201, 138, 0.22))
+    drop-shadow(0 0 46px rgba(139, 58, 74, 0.28));
 }
 
-/* ---------- หน้ากล่องของขวัญ: ช่อดอกไม้โอบอยู่ข้างหลังกล่อง ----------
-   ขนาดอิงจากขนาดกล่องของขวัญ (--gift =เดียวกับ .gift) × 1.6
-   ให้กุหลาบโผล่พ้นขอบกล่องออกมาชัด ๆ ทั้งด้านบนและสองข้าง
-   แล้วจางปลายล่าง (แจกัน) ด้วย mask เพื่อไม่ให้ชนข้อความ "แตะที่กล่องเพื่อเปิด" */
+/* ---------- หน้ากล่องของขวัญ: เฉพาะส่วนดอก (ไม่มีแจกัน) ----------
+   ขนาดอิงจากกล่องของขวัญจริง (--gift เท่ากับขนาดกล่อง)
+   ดอกไม้จะโอบอยู่รอบขอบบน/สองข้างของกล่อง แต่ไม่ขึ้นไปทับข้อความด้านบน
+   และตัดปลายล่างด้วย mask เพื่อให้ขอบจางหายไปหลังกล่อง */
 .bouquet-idle {
   --gift: min(58vw, 36dvh, 280px);
-  top: calc(50% - 2vh);
-  width: calc(var(--gift) * 1.8);
-  opacity: 0.85;
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    #000 58%,
-    rgba(0, 0, 0, 0.45) 72%,
-    transparent 86%
-  );
-  mask-image: linear-gradient(to bottom, #000 58%, rgba(0, 0, 0, 0.45) 72%, transparent 86%);
+  top: 50%;
+  translate: -50% calc(-50% - var(--gift) * 0.09);
+  width: min(calc(var(--gift) * 1.75), 96vw);
+  opacity: 0.92;
+  -webkit-mask-image: linear-gradient(to bottom, #000 74%, transparent 97%);
+  mask-image: linear-gradient(to bottom, #000 74%, transparent 97%);
 }
 
-/* ---------- ฉากจบ: ดอกไม้บานอยู่หลังข้อความ (จางกว่า) ---------- */
+/* ---------- ฉากจบ: ช่อเต็ม (มีแจกัน) บานอยู่หลังข้อความปิดท้าย ---------- */
 .bouquet-finale {
   top: 50%;
-  width: min(88vw, 54dvh, 470px);
-  opacity: 0.38;
+  width: min(84vw, 52dvh, 430px);
+  opacity: 0.5;
+}
+
+.bouquet-idle {
+  --bouquet-o: 0.92;
+}
+
+.bouquet-finale {
+  --bouquet-o: 0.5;
 }
 
 @keyframes bouquetIn {
@@ -60,8 +62,7 @@
     filter: blur(10px);
   }
   to {
-    /* ใช้ --bouquet-o เพื่อให้แต่ละที่ (idle/finale) จางไม่เท่ากัน */
-    opacity: var(--bouquet-o, 0.4);
+    opacity: var(--bouquet-o, 0.5);
     transform: translateY(0) scale(1);
     filter: blur(0);
   }
@@ -77,35 +78,28 @@
   }
 }
 
-.bouquet-idle {
-  --bouquet-o: 0.85;
-}
-
-.bouquet-finale {
-  --bouquet-o: 0.38;
-}
-
-/* มือถือ: เล็กลงอีกนิด เพื่อไม่บังข้อความ/รูป */
+/* มือถือ */
 @media (max-width: 560px) {
   .bouquet-idle {
-    width: calc(var(--gift) * 1.9);
-    --bouquet-o: 0.82;
+    width: min(calc(var(--gift) * 1.75), 96vw);
+    --bouquet-o: 0.9;
   }
 
   .bouquet-finale {
-    width: min(94vw, 46dvh, 360px);
-    --bouquet-o: 0.34;
+    width: min(92vw, 46dvh, 340px);
+    --bouquet-o: 0.42;
   }
 }
 
-/* จอเตี้ย (มือถือแนวนอน): เก็บให้อยู่ในเฟรม */
-@media (max-height: 460px) {
+/* จอเตี้ย (มือถือแนวนอน / แล็ปท็อปเตี้ย): เก็บให้อยู่ในเฟรม */
+@media (max-height: 560px) {
   .bouquet-idle {
-    width: calc(var(--gift) * 1.45);
+    width: min(calc(var(--gift) * 1.55), 82vw);
   }
 
   .bouquet-finale {
-    width: min(58vw, 78dvh, 300px);
+    width: min(60vw, 76dvh, 330px);
+    --bouquet-o: 0.4;
   }
 }
 
