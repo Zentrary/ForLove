@@ -1,3 +1,4 @@
+import Bouquet from "@/components/Bouquet";
 import type { SceneConfig } from "@/content";
 
 interface Props {
@@ -6,10 +7,20 @@ interface Props {
   beatSec: number;
   leaving?: boolean;
   ending?: boolean;
+  /** ฉากจบ: ให้ช่อดอกไม้เรืองแสงบานอยู่ข้างหลังข้อความ */
+  bouquet?: boolean;
   fill: (s: string) => string;
 }
 
-export default function SceneView({ scene, index = 0, beatSec, leaving, ending, fill }: Props) {
+export default function SceneView({
+  scene,
+  index = 0,
+  beatSec,
+  leaving,
+  ending,
+  bouquet,
+  fill,
+}: Props) {
   const style = scene.style ?? "normal";
   const glow = scene.glow ?? ["#1b2a5c", "#0b1230"];
   const sceneDur = scene.groups * beatSec;
@@ -51,6 +62,7 @@ export default function SceneView({ scene, index = 0, beatSec, leaving, ending, 
                        radial-gradient(ellipse 90% 60% at 50% 105%, ${glow[1]}ee, transparent 70%)`,
         }}
       />
+      {bouquet && <Bouquet variant="finale" />}
       <div className="scene-halo" aria-hidden="true" />
       <div className="scene-sheen" aria-hidden="true" />
       <div className="scene-sparkles" aria-hidden="true">
