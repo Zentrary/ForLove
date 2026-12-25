@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CONFIG, PHOTOS, SCENES } from "@/content";
 import { useYouTube } from "@/hooks/useYouTube";
 import AmbientParticles from "@/components/AmbientParticles";
-import Bouquet from "@/components/Bouquet";
 import GiftBox from "@/components/GiftBox";
 import Particles from "@/components/Particles";
 import SceneView from "@/components/SceneView";
@@ -229,9 +228,6 @@ export default function App() {
       <AmbientParticles active={phase !== "idle"} />
       <Particles beatRef={beatRef} />
 
-      {/* ช่อกุหลาบเรืองแสง — หน้ากล่องของขวัญเท่านั้น (ฉากจบมีของตัวเองใน SceneView) */}
-      {phase === "idle" && <Bouquet />}
-
       {prevScene && (
         <SceneView
           key={`s${prev}`}
@@ -250,7 +246,6 @@ export default function App() {
           beatSec={beatSec}
           fill={fill}
           ending={phase === "ended"}
-          bouquet={idx === SCENES.length - 1}
         />
       )}
 
