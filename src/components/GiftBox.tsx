@@ -8,6 +8,8 @@ interface Props {
   caption: string;
   hint: string;
   tip: string;
+  loading: string;
+  ariaLabel: string;
 }
 
 interface Sparkle {
@@ -121,7 +123,17 @@ function GiftBow() {
   );
 }
 
-export default function GiftBox({ opened, gone, onOpen, ready, caption, hint, tip }: Props) {
+export default function GiftBox({
+  opened,
+  gone,
+  onOpen,
+  ready,
+  caption,
+  hint,
+  tip,
+  loading,
+  ariaLabel,
+}: Props) {
   const [sparkles, setSparkles] = useState<Sparkle[]>([]);
   const [petals, setPetals] = useState<Petal[]>([]);
   const burstTimer = useRef<number | undefined>(undefined);
@@ -182,7 +194,7 @@ export default function GiftBox({ opened, gone, onOpen, ready, caption, hint, ti
         className="gift"
         onClick={onOpen}
         disabled={opened || !ready}
-        aria-label="เปิดกล่องของขวัญ"
+        aria-label={ariaLabel}
       >
         <span className="gift-aura" aria-hidden="true" />
         <span className="gift-ring" aria-hidden="true" />
@@ -202,7 +214,7 @@ export default function GiftBox({ opened, gone, onOpen, ready, caption, hint, ti
       </button>
 
       <div className="gift-texts">
-        <p className="gift-hint">{ready ? hint : "กำลังเตรียมของขวัญ…"}</p>
+        <p className="gift-hint">{ready ? hint : loading}</p>
         <p className="gift-tip">{tip}</p>
       </div>
 

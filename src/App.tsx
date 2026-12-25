@@ -228,6 +228,8 @@ export default function App() {
         caption={fill(CONFIG.boxCaption)}
         hint={CONFIG.boxHint}
         tip={CONFIG.boxTip}
+        loading={CONFIG.boxLoading}
+        ariaLabel={CONFIG.boxAriaLabel}
       />
       <div className={`gift-flash ${phase !== "idle" ? "go" : ""}`} />
 
