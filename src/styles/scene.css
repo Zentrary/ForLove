@@ -326,10 +326,33 @@
   text-shadow: 0 0 40px rgba(246, 238, 228, 0.08);
 }
 
+/* ---------------------------------------------------------------
+   ลำดับชั้นของข้อความในฉาก: บรรทัดแรก = ประโยคหลัก (lead)
+   บรรทัดถัดไป = คำขยาย (sub) เล็กลง ชิดขึ้น และจางกว่า
+   เพื่อไม่ให้สองประโยคดูกลืนกันเป็นก้อนเดียว
+---------------------------------------------------------------- */
+.t-lead {
+  font-weight: 400;
+  font-size: clamp(1.3rem, 0.72rem + 3.1vw, 2.35rem);
+  line-height: 1.5;
+  color: #fff6e8;
+  text-shadow: 0 0 50px rgba(255, 246, 232, 0.12);
+}
+
+.t-sub {
+  font-weight: 300;
+  font-size: clamp(0.98rem, 0.55rem + 1.85vw, 1.55rem);
+  line-height: 1.65;
+  max-width: min(86vw, 32rem);
+  color: #dccfbe;
+  opacity: 0.92;
+  letter-spacing: 0;
+}
+
 .t-title {
   font-weight: 500;
-  font-size: clamp(2.4rem, 1.1rem + 8.5vw, 5.8rem);
-  line-height: 1.25;
+  font-size: clamp(2.05rem, 0.95rem + 7.2vw, 4.7rem);
+  line-height: 1.3;
   color: #fff6e8;
   text-shadow:
     0 0 60px rgba(255, 246, 232, 0.15),
@@ -339,9 +362,19 @@
 .t-whisper {
   font-weight: 200;
   font-style: italic;
-  font-size: clamp(1.2rem, 0.65rem + 2.8vw, 2.1rem);
+  font-size: clamp(1.15rem, 0.62rem + 2.5vw, 1.95rem);
   color: #d4c8ba;
   opacity: 0.9;
+}
+
+.t-whisper-sub {
+  font-weight: 200;
+  font-style: italic;
+  font-size: clamp(0.95rem, 0.55rem + 1.7vw, 1.42rem);
+  line-height: 1.7;
+  max-width: min(86vw, 30rem);
+  color: #bfb2a4;
+  opacity: 0.82;
 }
 
 /* จอเตี้ย: ให้การ์ดรูปเล็กลง ไม่เบียดข้อความ */
@@ -380,10 +413,15 @@
     line-height: 1.45;
   }
   .t-title {
-    font-size: clamp(1.9rem, 9.5vh, 3.6rem);
+    font-size: clamp(1.7rem, 8.5vh, 3rem);
   }
-  .t-normal {
-    font-size: clamp(1.15rem, 6.8vh, 1.9rem);
+  .t-normal,
+  .t-lead {
+    font-size: clamp(1.1rem, 6.2vh, 1.8rem);
+  }
+  .t-sub,
+  .t-whisper-sub {
+    font-size: clamp(0.9rem, 5vh, 1.3rem);
   }
 }
 
