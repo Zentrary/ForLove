@@ -28,6 +28,30 @@ export default function App() {
   const [prev, setPrev] = useState(-1);
   const [needSound, setNeedSound] = useState(false);
 
+  /* รูปทุกใบถูก preload ตั้งแต่เปิดหน้า — กันอาการรูปไม่ขึ้น/ขึ้นช้า
+     ในจังหวะที่ฉากเปลี่ยน (รูปจะพร้อมในแคชแล้วตอนถึงคิว) */
+  useEffect(() => {
+    const urls = Array.from(
+      new Set([...SCENES.flatMap((s) => s.images ?? []), ...PHOTOS.filter(Boolean)]),
+    );
+    const start = () => {
+      urls.forEach((u) => {
+        const img = new Image();
+        img.decoding = "async";
+        img.src = u;
+      });
+    };
+    const ric = (window as unknown as { requestIdleCallback?: (cb: () => void) => number })
+      .requestIdleCallback;
+    const id = ric ? ric(start) : window.setTimeout(start, 300);
+    return () => {
+      const cic = (window as unknown as { cancelIdleCallback?: (id: number) => void })
+        .cancelIdleCallback;
+      if (ric && cic) cic(id as number);
+      else window.clearTimeout(id as number);
+    };
+  }, []);
+
   const phaseRef = useRef<Phase>("idle");
   const idxRef = useRef(-1);
   const lastT = useRef(0);
@@ -115,7 +139,7 @@ export default function App() {
           setIdx(i);
           setPrev(old);
           window.clearTimeout(prevTimer.current);
-          prevTimer.current = window.setTimeout(() => setPrev(-1), 1800);
+          prevTimer.current = window.setTimeout(() => setPrev(-1), 1100);
         }
         if (ph === "opening" && i >= 0) setPhaseBoth("show");
         if (ph === "show" && (st === "ended" || t >= CONFIG.duration + 0.5)) {
@@ -206,7 +230,7 @@ export default function App() {
 
       {prevScene && (
         <SceneView
-          key={`p${prev}`}
+          key={`s${prev}`}
           index={prev}
           scene={prevScene}
           beatSec={beatSec}
@@ -215,7 +239,14 @@ export default function App() {
         />
       )}
       {scene && (
-        <SceneView key={`c${idx}`} index={idx} scene={scene} beatSec={beatSec} fill={fill} />
+        <SceneView
+          key={`s${idx}`}
+          index={idx}
+          scene={scene}
+          beatSec={beatSec}
+          fill={fill}
+          ending={phase === "ended"}
+        />
       )}
 
       <div className="vignette" />

@@ -5,10 +5,11 @@ interface Props {
   index?: number;
   beatSec: number;
   leaving?: boolean;
+  ending?: boolean;
   fill: (s: string) => string;
 }
 
-export default function SceneView({ scene, index = 0, beatSec, leaving, fill }: Props) {
+export default function SceneView({ scene, index = 0, beatSec, leaving, ending, fill }: Props) {
   const style = scene.style ?? "normal";
   const glow = scene.glow ?? ["#1b2a5c", "#0b1230"];
   const sceneDur = scene.groups * beatSec;
@@ -19,7 +20,11 @@ export default function SceneView({ scene, index = 0, beatSec, leaving, fill }: 
     const base = beatSec * (1 + i * 3 + (scene.caption ? 1 : 0));
     return Math.min(base, Math.max(0.2, sceneDur - 1.9 - 0.15));
   };
-  const photoDelay = lineDelay(0);
+  /* รูปขึ้นพร้อมฉาก (ไม่รอข้อความบรรทัดแรก) เพื่อให้รูปกับข้อความอยู่ในฉากเดียวกันจริง
+     รูปที่สองตามมาช้าเล็กน้อย แต่ต้อง fade เสร็จก่อนฉากจบเสมอ */
+  const photoDelay = Math.min(beatSec * 0.5, Math.max(0.2, sceneDur - 2.4));
+  const photoDelayFor = (pi: number) =>
+    Math.min(photoDelay + pi * 0.3, Math.max(0.2, sceneDur - 1.9));
 
   /* ประกายเล็ก ๆ รอบฉาก — ตำแหน่ง/จังหวะคำนวณจาก index ของฉาก
      (deterministic ไม่สุ่มทุก render) ให้ฉากไม่โล่งแต่ยังเรียบ ๆ */
@@ -72,7 +77,7 @@ export default function SceneView({ scene, index = 0, beatSec, leaving, fill }: 
           {scene.images.map((src, pi) => (
             <figure
               key={src}
-              className={`photo-card ${
+              className={`photo-card ${ending ? "photo-card-out" : ""} ${
                 scene.images!.length === 1
                   ? index % 2 === 0
                     ? "photo-side-left"
@@ -81,12 +86,14 @@ export default function SceneView({ scene, index = 0, beatSec, leaving, fill }: 
                     ? "photo-side-left"
                     : "photo-side-right"
               }`}
-              style={{ animationDelay: `${photoDelay + pi * 0.35}s` }}
+              style={ending ? undefined : { animationDelay: `${photoDelayFor(pi)}s` }}
             >
               <img
                 src={src}
                 alt=""
                 draggable={false}
+                decoding="async"
+                loading="eager"
                 style={{ animationDuration: `${sceneDur}s` }}
               />
             </figure>
