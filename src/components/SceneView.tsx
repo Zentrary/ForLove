@@ -107,12 +107,17 @@ export default function SceneView({ scene, index = 0, beatSec, leaving, fill }: 
         )}
         {scene.lines.map((l, i) => {
           const isMain = i === 0;
-          const cls =
-            style === "title" && isMain
+          /* บรรทัดแรกเป็นประโยคหลักของฉาก (ตัวใหญ่/สว่าง)
+             บรรทัดถัดมาเป็นคำขยาย (เล็กลง/จางลง) เพื่อให้อ่านแยกกันออก */
+          const cls = isMain
+            ? style === "title"
               ? "line t-title"
               : style === "whisper"
                 ? "line t-whisper"
-                : "line t-normal";
+                : "line t-lead"
+            : style === "whisper"
+              ? "line t-whisper-sub"
+              : "line t-sub";
           return (
             <p key={i} className={cls} style={{ animationDelay: `${lineDelay(i)}s` }}>
               {fill(l)}
