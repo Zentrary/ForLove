@@ -1,19 +1,25 @@
 interface Props {
   /**
-   * idle  = หน้ากล่องของขวัญ (ช่อดอกไม้เรืองแสงอยู่ข้างหลังกล่อง)
-   * finale = ฉากจบ / ตอนเพลงจบ (ช่อดอกไม้บานอยู่ข้างหลังข้อความ)
+   * idle  = หน้ากล่องของขวัญ (ช่อดอกไม้เรืองแสงโอบอยู่รอบกล่อง)
+   * finale = ฉากจบ / ตอนเพลงจบ (ช่อเต็มบานอยู่ข้างหลังข้อความ)
    */
   variant?: "idle" | "finale";
 }
 
+/** หน้ากล่องใช้เฉพาะส่วนดอก (ตัดแจกัน) เพื่อไม่ให้ทับข้อความด้านล่างของกล่อง */
+const SRC = {
+  idle: "/flowers/bouquet-crown.png",
+  finale: "/flowers/bouquet.png",
+} as const;
+
 /**
- * ช่อกุหลาบพิกเซลเรืองแสง — รูปพื้นหลังดำล้วน + mix-blend-mode: screen
- * ทำให้เหลือแค่ดอกไม้กับประกาย บนพื้นเวทีสีเข้มโดยไม่ต้องใช้ PNG โปร่งใส
+ * ช่อกุหลาบพิกเซลเรืองแสง — เป็น PNG พื้นหลังโปร่งใสจริง
+ * จึงวางซ้อนกับพื้นเวทีสีเข้มได้โดยไม่มีกรอบดำ และไม่ต้องใช้ mix-blend-mode
  */
 export default function Bouquet({ variant = "idle" }: Props) {
   return (
     <div className={`bouquet bouquet-${variant}`} aria-hidden="true">
-      <img src="/flowers/bouquet.png" alt="" draggable={false} decoding="async" />
+      <img src={SRC[variant]} alt="" draggable={false} decoding="async" />
     </div>
   );
 }
